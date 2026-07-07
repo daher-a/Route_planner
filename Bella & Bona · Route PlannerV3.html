@@ -1,0 +1,2776 @@
+<!DOCTYPE html>
+<!-- saved from url=(0067)file:///C:/Users/alihs/Downloads/bellabona_route_planner_v3_22.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Bella &amp; Bona · Route Planner</title>
+<link rel="stylesheet" href="./Bella &amp; Bona · Route PlannerV3_files/tabler-icons.min.css">
+<link rel="stylesheet" href="./Bella &amp; Bona · Route PlannerV3_files/leaflet.css">
+<link rel="stylesheet" href="./Bella &amp; Bona · Route PlannerV3_files/MarkerCluster.css">
+<link rel="stylesheet" href="./Bella &amp; Bona · Route PlannerV3_files/MarkerCluster.Default.css">
+<script src="./Bella &amp; Bona · Route PlannerV3_files/xlsx.full.min.js.download"></script>
+<script src="./Bella &amp; Bona · Route PlannerV3_files/leaflet.js.download"></script>
+<script src="./Bella &amp; Bona · Route PlannerV3_files/leaflet.markercluster.js.download"></script>
+<style>
+:root{
+  --bg:#f5f4f1;--surf:#ffffff;--surf2:#f0ede8;--surf3:#e8e4dd;
+  --brd:#e2ddd6;--brd2:#ccc7be;--txt:#1a1a18;--txt2:#6b6860;--txt3:#9e9b96;
+  --acc:#1a56db;--acc2:#1648c7;--acc-bg:#eff4ff;--acc-brd:#bfdbfe;
+  --grn:#0e7444;--grn2:#0a5e36;--grn-bg:#ecfdf3;--grn-brd:#a7f3d0;
+  --red:#b91c1c;--red-bg:#fef2f2;--red-brd:#fca5a5;
+  --amb:#92400e;--amb-bg:#fffbeb;--amb-brd:#fde68a;
+  --r:8px;--rl:12px;--shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Segoe UI',Helvetica,sans-serif;background:var(--bg);color:var(--txt);font-size:14px;line-height:1.4}
+/* ── LAYOUT ── */
+.shell{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:230px;background:var(--surf);border-right:1px solid var(--brd);display:flex;flex-direction:column;flex-shrink:0;z-index:10}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+/* ── SIDEBAR ── */
+.logo{padding:18px 16px 14px;border-bottom:1px solid var(--brd);display:flex;align-items:center;gap:10px}
+.logo-icon{font-size:22px}
+.logo-t{font-size:14px;font-weight:700;letter-spacing:-.3px}
+.logo-s{font-size:10px;color:var(--txt3);margin-top:1px}
+.nav{padding:8px;flex:1;overflow-y:auto}
+.nav-section{font-size:9px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.8px;padding:10px 10px 4px}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r);cursor:pointer;color:var(--txt2);font-size:12px;font-weight:500;margin-bottom:1px;border:none;background:none;width:100%;text-align:left;transition:all .12s}
+.ni:hover{background:var(--surf2);color:var(--txt)}
+.ni.active{background:var(--acc-bg);color:var(--acc)}
+.ni i{font-size:16px;flex-shrink:0}
+.nbadge{margin-left:auto;background:var(--acc);color:#fff;font-size:10px;padding:2px 7px;border-radius:20px;font-weight:700;min-width:20px;text-align:center}
+.nbadge.green{background:var(--grn)}
+.dleg{padding:12px 14px;border-top:1px solid var(--brd)}
+.dleg-t{font-size:9px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.dchip{display:flex;align-items:center;gap:7px;margin-bottom:5px;font-size:11px;color:var(--txt2);cursor:pointer;padding:3px 6px;border-radius:5px;transition:background .1s}
+.dchip:hover{background:var(--surf2)}
+.ddot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.dchip-stops{margin-left:auto;font-size:10px;color:var(--txt3);font-weight:600}
+/* ── TOPBAR ── */
+.topbar{height:52px;background:var(--surf);border-bottom:1px solid var(--brd);display:flex;align-items:center;gap:12px;padding:0 20px;flex-shrink:0}
+.tb-title{font-size:15px;font-weight:700}
+.tb-sub{font-size:11px;color:var(--txt3)}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+/* ── CONTENT ── */
+.content{flex:1;overflow-y:auto;padding:20px}
+.content.map-content{padding:0;display:flex;flex-direction:column}
+/* ── CARDS ── */
+.panel{background:var(--surf);border:1px solid var(--brd);border-radius:var(--rl);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.ptitle{font-size:13px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;color:var(--txt)}
+.ptitle-right{margin-left:auto;display:flex;gap:6px}
+/* ── STATS ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.scard{background:var(--surf);border:1px solid var(--brd);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow)}
+.sv{font-size:22px;font-weight:800;line-height:1;color:var(--txt)}
+.sl{font-size:10px;color:var(--txt3);margin-top:4px;font-weight:500}
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;font-size:12px;font-weight:600;border:1px solid var(--brd2);border-radius:var(--r);background:var(--surf);color:var(--txt);cursor:pointer;transition:all .12s;white-space:nowrap;line-height:1}
+.btn:hover{background:var(--surf2);border-color:var(--brd2)}
+.btn:active{transform:scale(.98)}
+.btn-p{background:var(--acc);color:#fff;border-color:var(--acc)}.btn-p:hover{background:var(--acc2);border-color:var(--acc2)}
+.btn-g{background:var(--grn);color:#fff;border-color:var(--grn)}.btn-g:hover{background:var(--grn2);border-color:var(--grn2)}
+.btn-d{color:var(--red);border-color:var(--red-brd);background:var(--surf)}.btn-d:hover{background:var(--red-bg)}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--txt2)}.btn-ghost:hover{background:var(--surf2);border-color:var(--brd)}
+.btn-sm{padding:4px 9px;font-size:11px}
+.btn-xs{padding:2px 7px;font-size:10px}
+/* ── INPUTS ── */
+.inp{padding:7px 11px;font-size:13px;border:1px solid var(--brd2);border-radius:var(--r);background:var(--surf);color:var(--txt);outline:none;transition:border-color .12s;line-height:1.4}
+.inp:focus{border-color:var(--acc);box-shadow:0 0 0 2px rgba(26,86,219,.1)}
+select.inp{cursor:pointer}
+textarea.inp{resize:vertical;min-height:60px}
+/* ── CONTROLS ROW ── */
+.ctrls{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.sw{position:relative;flex:1;min-width:200px}
+.sw i.ico{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--txt3);font-size:15px;pointer-events:none}
+.sw input{padding-left:32px;width:100%}
+/* ── DAY PILLS ── */
+.day-pills{display:flex;gap:5px;margin-bottom:16px;flex-wrap:wrap}
+.dpill{padding:5px 14px;font-size:12px;font-weight:600;border:1px solid var(--brd2);border-radius:20px;cursor:pointer;background:var(--surf);color:var(--txt2);transition:all .12s}
+.dpill.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+/* ── COMPANY GRID ── */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:6px;max-height:54vh;overflow-y:auto;padding-right:4px}
+.ccard{background:var(--surf);border:1.5px solid var(--brd);border-radius:var(--r);padding:9px 12px;cursor:pointer;transition:all .12s;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.ccard:hover{border-color:var(--brd2);background:var(--surf2);box-shadow:var(--shadow)}
+.ccard.sel{border-color:var(--acc);background:var(--acc-bg)}
+.cn{font-size:12px;font-weight:600;line-height:1.35;color:var(--txt)}
+.cm{font-size:10px;color:var(--txt3);margin-top:2px}
+.tpill{font-size:10px;padding:2px 7px;border-radius:20px;background:var(--acc-bg);color:var(--acc);font-weight:700;white-space:nowrap;display:block;text-align:center;margin-bottom:3px}
+.wpill{font-size:9px;padding:1px 6px;border-radius:20px;background:var(--surf2);color:var(--txt3);white-space:nowrap;display:block;text-align:center;margin-bottom:3px}
+.ppill{font-size:10px;padding:2px 6px;border-radius:20px;background:var(--surf2);color:var(--txt3);border:1px solid var(--brd);display:block;text-align:center}
+/* ── ROUTE DRIVER PANELS ── */
+.drv-panel{background:var(--surf);border:1px solid var(--brd);border-radius:var(--rl);overflow:hidden;margin-bottom:12px;box-shadow:var(--shadow)}
+.drv-hdr{padding:12px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--brd);background:var(--surf)}
+.drv-bar{width:5px;border-radius:4px;align-self:stretch;flex-shrink:0;min-height:32px}
+.drv-name-inp{font-size:13px;font-weight:700;border:none;background:transparent;color:var(--txt);outline:none;flex:1;min-width:0;cursor:text}
+.drv-name-inp:focus{background:var(--surf2);padding:2px 6px;border-radius:4px}
+.drv-meta{font-size:10px;color:var(--txt3);white-space:nowrap;margin-left:auto}
+.drv-actions{display:flex;gap:4px;flex-shrink:0}
+.postal-toggle{display:flex;align-items:center;gap:4px;flex-shrink:0;border:1.5px solid var(--brd2);background:var(--surf);border-radius:var(--r);padding:5px 8px;cursor:pointer;font-size:12px;font-weight:700;transition:all .12s;line-height:1}
+.postal-toggle:hover{background:var(--surf2);transform:translateY(-1px)}
+.postal-toggle i{font-size:15px}
+.postal-count{font-size:11px;font-weight:700}
+.postal-panel{padding:10px 14px;background:var(--surf2);border-bottom:1px solid var(--brd)}
+.postal-panel-title{font-size:10px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.postal-chips{display:flex;flex-wrap:wrap;gap:6px}
+.postal-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--txt2);background:var(--surf);border:1.5px solid var(--brd);border-radius:20px;padding:4px 9px}
+.postal-chip-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;border-radius:10px;background:var(--surf2);color:var(--txt3);font-size:10px;font-weight:700;padding:0 4px}
+.cap-over{color:var(--red)!important;font-weight:700}
+.cap-set{display:inline-flex;align-items:center;gap:3px;color:var(--txt3)}
+.cap-set input::-webkit-outer-spin-button,.cap-set input::-webkit-inner-spin-button{opacity:1}
+.drv-panel.over-cap{box-shadow:0 0 0 2px var(--red-brd)}
+.drv-body{padding:4px 2px}
+.stop-row{display:flex;align-items:center;gap:7px;padding:6px 10px;border-bottom:1px solid var(--brd);transition:background .1s;cursor:grab;user-select:none}
+.stop-row:last-child{border-bottom:none}
+.stop-row:hover{background:var(--surf2)}
+.stop-row.drag-over{border-top:2px solid var(--acc);background:var(--acc-bg)}
+.stop-row.dragging{opacity:.35;background:var(--acc-bg)}
+.snum{width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sinfo{flex:1;min-width:0}
+.sname{font-size:12px;font-weight:600;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdet{font-size:10px;color:var(--txt3);margin-top:1px}
+.stime-col{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex-shrink:0}
+.stime{font-size:11px;font-weight:700;color:var(--acc)}
+.swindow{font-size:9px;color:var(--txt3)}
+.smove{padding:3px 7px;font-size:10px;border:1px solid var(--brd2);border-radius:5px;background:var(--surf);color:var(--txt2);cursor:pointer;flex-shrink:0}
+.smove:hover{background:var(--surf2)}
+.rbtn{width:22px;height:22px;background:none;border:none;cursor:pointer;color:var(--txt3);border-radius:4px;display:flex;align-items:center;justify-content:center;transition:all .1s;flex-shrink:0}
+.rbtn:hover{background:var(--red-bg);color:var(--red)}
+.drv-empty{padding:20px;text-align:center;color:var(--txt3);font-size:11px}
+/* ── MAP ── */
+.map-wrap{flex:1;position:relative;min-height:0}
+#leafmap{width:100%;height:100%}
+.map-ctrl-panel{position:absolute;top:12px;right:12px;z-index:1000;background:var(--surf);border:1px solid var(--brd);border-radius:var(--rl);padding:12px 14px;box-shadow:0 4px 16px rgba(0,0,0,.12);min-width:190px;max-height:calc(100vh - 120px);overflow-y:auto}
+.map-ctrl-title{font-size:11px;font-weight:700;color:var(--txt);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px}
+.map-toggle-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:12px;font-weight:500;color:var(--txt2);cursor:pointer}
+.map-toggle-row input[type=checkbox]{width:15px;height:15px;cursor:pointer;accent-color:var(--acc)}
+.map-color-swatch{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.map-stop-count{margin-left:auto;font-size:10px;color:var(--txt3);font-weight:600}
+/* ── DB TABLE ── */
+.db-table{width:100%;border-collapse:collapse;font-size:12px}
+.db-table th{text-align:left;padding:7px 10px;color:var(--txt3);font-weight:600;font-size:11px;border-bottom:2px solid var(--brd);background:var(--surf2)}
+.db-table td{padding:7px 10px;border-bottom:1px solid var(--brd);vertical-align:middle}
+.db-table tr:hover td{background:var(--surf2)}
+/* ── MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)}
+.modal{background:var(--surf);border-radius:var(--rl);padding:24px;width:500px;max-width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 25px 60px rgba(0,0,0,.25);animation:modalIn .15s ease}
+@keyframes modalIn{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between}
+.form-row{margin-bottom:14px}
+.form-label{font-size:11px;font-weight:700;color:var(--txt2);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:.4px}
+.form-inp{width:100%}
+.form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.day-checkboxes{display:flex;gap:10px;flex-wrap:wrap;margin-top:5px}
+.day-cb{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;cursor:pointer;padding:4px 8px;border:1px solid var(--brd2);border-radius:6px;transition:all .1s}
+.day-cb:hover{background:var(--surf2)}
+.day-cb input{width:13px;height:13px;cursor:pointer}
+.day-cb.checked{background:var(--acc-bg);border-color:var(--acc);color:var(--acc)}
+/* ── UPLOAD ZONE ── */
+.upload-zone{border:2px dashed var(--brd2);border-radius:var(--rl);padding:32px;text-align:center;cursor:pointer;transition:all .15s}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--acc);background:var(--acc-bg)}
+/* ── INFO BAR ── */
+.info-bar{display:flex;align-items:flex-start;gap:8px;background:var(--acc-bg);border:1px solid var(--acc-brd);border-radius:var(--r);padding:10px 13px;font-size:12px;color:#1e40af;margin-bottom:14px}
+/* ── RESULT BOXES ── */
+.res-ok{background:var(--grn-bg);border:1px solid var(--grn-brd);border-radius:var(--r);padding:12px 14px;margin-bottom:10px}
+.res-warn{background:var(--amb-bg);border:1px solid var(--amb-brd);border-radius:var(--r);padding:12px 14px}
+.rtitle{font-size:12px;font-weight:700;margin-bottom:6px}
+.res-ok .rtitle{color:var(--grn)}.res-warn .rtitle{color:var(--amb)}
+.ritem{font-size:11px;color:var(--txt2);margin-bottom:2px}
+/* ── STEPPER ── */
+.stepper{display:flex;align-items:center;border:1px solid var(--brd2);border-radius:var(--r);overflow:hidden;width:fit-content}
+.sbtn{width:32px;height:32px;background:var(--surf2);border:none;cursor:pointer;font-size:16px;color:var(--txt);display:flex;align-items:center;justify-content:center;transition:background .1s}
+.sbtn:hover{background:var(--brd)}
+.sval{width:46px;text-align:center;font-size:15px;font-weight:700;color:var(--txt);background:var(--surf);border:none;outline:none;border-left:1px solid var(--brd2);border-right:1px solid var(--brd2);padding:4px 0}
+/* ── SELECTION FOOTER ── */
+.selbar{background:var(--surf);border-top:1px solid var(--brd);padding:10px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0;box-shadow:0 -2px 8px rgba(0,0,0,.04)}
+/* ── MISC ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--brd);border-radius:10px}
+.hidden{display:none!important}
+.tag{font-size:10px;padding:2px 7px;border-radius:20px;font-weight:600;display:inline-block}
+.tag-time{background:var(--acc-bg);color:var(--acc)}
+.tag-ok{background:var(--grn-bg);color:var(--grn)}
+.tag-warn{background:var(--amb-bg);color:var(--amb)}
+.divider{height:1px;background:var(--brd);margin:12px 0}
+/* ── NAV POPUP ── */
+.nav-popup{font-family:-apple-system,'Segoe UI',sans-serif;min-width:210px}
+.nav-popup-name{font-size:13px;font-weight:700;color:#1a1a18;margin-bottom:2px;line-height:1.3}
+.nav-popup-meta{font-size:11px;color:#9e9b96;margin-bottom:8px}
+.nav-popup-time{font-size:12px;font-weight:700;color:#1a56db;margin-bottom:10px}
+.nav-popup-btns{display:flex;flex-direction:column;gap:5px}
+.nav-btn{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;width:100%;text-align:left;text-decoration:none;transition:background .1s}
+.nav-btn-gmaps{background:#4285f4;color:#fff}.nav-btn-gmaps:hover{background:#3367d6}
+.nav-btn-waze{background:#33ccff;color:#fff}.nav-btn-waze:hover{background:#00b8e6}
+.nav-btn-apple{background:#000;color:#fff}.nav-btn-apple:hover{background:#222}
+.nav-btn-copy{background:#f0ede8;color:#1a1a18}.nav-btn-copy:hover{background:#e2ddd6}
+/* ── SAVE STATUS ── */
+.save-dot{width:7px;height:7px;border-radius:50%;background:var(--grn);display:inline-block;margin-right:5px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.save-pill{display:inline-flex;align-items:center;font-size:10px;color:var(--txt3);padding:3px 8px;background:var(--surf2);border:1px solid var(--brd);border-radius:20px;gap:4px}
+@media(max-width:768px){
+  .shell{flex-direction:column;height:auto}
+  .sidebar{width:100%;border-right:none;border-bottom:1px solid var(--brd)}
+  .main{height:auto}
+  .content{overflow-y:visible}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .map-ctrl-panel{top:auto;bottom:10px;right:10px;left:10px;max-height:50vh}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<aside class="sidebar">
+  <div class="logo">
+    <span class="logo-icon">🚚</span>
+    <div><div class="logo-t">Route Planner</div><div class="logo-s">Bella &amp; Bona · Berlin</div></div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Planning</div>
+    <button class="ni active" onclick="T(&#39;setup&#39;)" id="nav-setup"><i class="ti ti-settings-2"></i> Setup</button>
+    <button class="ni" onclick="T(&#39;select&#39;)" id="nav-select"><i class="ti ti-building-store"></i> Companies <span class="nbadge" id="badge-sel">51</span></button>
+    <button class="ni" onclick="T(&#39;route&#39;)" id="nav-route"><i class="ti ti-route"></i> Routes <span class="nbadge" id="badge-route">52</span></button>
+    <button class="ni" onclick="T(&#39;map&#39;)" id="nav-map"><i class="ti ti-map-2"></i> Map</button>
+    <div class="nav-section">Data</div>
+    <button class="ni" onclick="T(&#39;db&#39;)" id="nav-db"><i class="ti ti-database"></i> Company DB</button>
+    <button class="ni" onclick="T(&#39;import&#39;)" id="nav-import"><i class="ti ti-file-spreadsheet"></i> Import</button>
+    <button class="ni" onclick="T(&#39;live&#39;)" id="nav-live"><i class="ti ti-antenna"></i> Live Orders <span class="nbadge green hidden" id="badge-live">●</span></button>
+  </nav>
+  <div class="dleg" id="driver-legend"><div class="dleg-t">Drivers</div><div class="dchip" onclick="T(&#39;route&#39;)"><div class="ddot" style="background:#1a56db"></div>Samir<span class="dchip-stops">8</span></div><div class="dchip" onclick="T(&#39;route&#39;)"><div class="ddot" style="background:#0e7444"></div>Ali2<span class="dchip-stops">13</span></div><div class="dchip" onclick="T(&#39;route&#39;)"><div class="ddot" style="background:#c2410c"></div>Packator1<span class="dchip-stops">7</span></div><div class="dchip" onclick="T(&#39;route&#39;)"><div class="ddot" style="background:#7c3aed"></div>Ali1<span class="dchip-stops">5</span></div><div class="dchip" onclick="T(&#39;route&#39;)"><div class="ddot" style="background:#b45309"></div>ALi 3<span class="dchip-stops">8</span></div><div class="dchip" onclick="T(&#39;route&#39;)"><div class="ddot" style="background:#be185d"></div>Packator2<span class="dchip-stops">5</span></div><div class="dchip" onclick="T(&#39;route&#39;)"><div class="ddot" style="background:#0369a1"></div>Piyush<span class="dchip-stops">0</span></div><div class="dchip" onclick="T(&#39;route&#39;)"><div class="ddot" style="background:#065f46"></div>Mykhaielo<span class="dchip-stops">6</span></div></div>
+</aside>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<div class="main">
+  <div class="topbar">
+    <span class="tb-title" id="tb-title">Setup</span>
+    <span class="tb-sub" id="tb-sub"></span>
+    <div class="tb-right" id="tb-right">
+      <span class="save-pill" id="save-indicator" title="All data saved automatically in your browser">
+        <span class="save-dot"></span><span id="save-text">Saved 08:22 PM</span>
+      </span>
+      <button class="btn btn-sm btn-ghost" onclick="confirmReset()" title="Reset to factory defaults"><i class="ti ti-refresh"></i> Reset</button>
+    </div>
+  </div>
+
+  <!-- ── SETUP ── -->
+  <div class="content" id="tab-setup">
+    <div class="panel">
+      <div class="ptitle"><i class="ti ti-calendar-week"></i> Select delivery day</div>
+      <div class="day-pills">
+        <div class="dpill" id="dp-mon" onclick="setDay(&#39;mon&#39;)">Monday</div>
+        <div class="dpill" id="dp-tue" onclick="setDay(&#39;tue&#39;)">Tuesday</div>
+        <div class="dpill" id="dp-wed" onclick="setDay(&#39;wed&#39;)">Wednesday</div>
+        <div class="dpill" id="dp-thu" onclick="setDay(&#39;thu&#39;)">Thursday</div>
+        <div class="dpill active" id="dp-fri" onclick="setDay(&#39;fri&#39;)">Friday</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ptitle"><i class="ti ti-users"></i> Drivers for tomorrow</div>
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+        <div class="stepper">
+          <button class="sbtn" onclick="changeDC(-1)"><i class="ti ti-minus"></i></button>
+          <input class="sval" type="number" id="dc-val" value="3" min="1" max="10" onchange="setDC(+this.value)">
+          <button class="sbtn" onclick="changeDC(1)"><i class="ti ti-plus"></i></button>
+        </div>
+        <span style="font-size:12px;color:var(--txt2)">drivers</span>
+      </div>
+      <div id="drv-name-setup"><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px"><div style="display:flex;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--brd);border-radius:var(--r);padding:7px 10px">
+      <div style="width:10px;height:10px;border-radius:50%;background:#1a56db;flex-shrink:0"></div>
+      <input style="flex:1;border:none;background:transparent;font-size:13px;font-weight:600;outline:none;color:var(--txt)" value="Samir" onchange="DRIVERS[0].name=this.value;renderLegend();renderPanels()">
+    </div><div style="display:flex;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--brd);border-radius:var(--r);padding:7px 10px">
+      <div style="width:10px;height:10px;border-radius:50%;background:#0e7444;flex-shrink:0"></div>
+      <input style="flex:1;border:none;background:transparent;font-size:13px;font-weight:600;outline:none;color:var(--txt)" value="Ali2" onchange="DRIVERS[1].name=this.value;renderLegend();renderPanels()">
+    </div><div style="display:flex;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--brd);border-radius:var(--r);padding:7px 10px">
+      <div style="width:10px;height:10px;border-radius:50%;background:#c2410c;flex-shrink:0"></div>
+      <input style="flex:1;border:none;background:transparent;font-size:13px;font-weight:600;outline:none;color:var(--txt)" value="Packator1" onchange="DRIVERS[2].name=this.value;renderLegend();renderPanels()">
+    </div><div style="display:flex;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--brd);border-radius:var(--r);padding:7px 10px">
+      <div style="width:10px;height:10px;border-radius:50%;background:#7c3aed;flex-shrink:0"></div>
+      <input style="flex:1;border:none;background:transparent;font-size:13px;font-weight:600;outline:none;color:var(--txt)" value="Ali1" onchange="DRIVERS[3].name=this.value;renderLegend();renderPanels()">
+    </div><div style="display:flex;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--brd);border-radius:var(--r);padding:7px 10px">
+      <div style="width:10px;height:10px;border-radius:50%;background:#b45309;flex-shrink:0"></div>
+      <input style="flex:1;border:none;background:transparent;font-size:13px;font-weight:600;outline:none;color:var(--txt)" value="ALi 3" onchange="DRIVERS[4].name=this.value;renderLegend();renderPanels()">
+    </div><div style="display:flex;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--brd);border-radius:var(--r);padding:7px 10px">
+      <div style="width:10px;height:10px;border-radius:50%;background:#be185d;flex-shrink:0"></div>
+      <input style="flex:1;border:none;background:transparent;font-size:13px;font-weight:600;outline:none;color:var(--txt)" value="Packator2" onchange="DRIVERS[5].name=this.value;renderLegend();renderPanels()">
+    </div><div style="display:flex;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--brd);border-radius:var(--r);padding:7px 10px">
+      <div style="width:10px;height:10px;border-radius:50%;background:#0369a1;flex-shrink:0"></div>
+      <input style="flex:1;border:none;background:transparent;font-size:13px;font-weight:600;outline:none;color:var(--txt)" value="Piyush" onchange="DRIVERS[6].name=this.value;renderLegend();renderPanels()">
+    </div><div style="display:flex;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--brd);border-radius:var(--r);padding:7px 10px">
+      <div style="width:10px;height:10px;border-radius:50%;background:#065f46;flex-shrink:0"></div>
+      <input style="flex:1;border:none;background:transparent;font-size:13px;font-weight:600;outline:none;color:var(--txt)" value="Mykhaielo" onchange="DRIVERS[7].name=this.value;renderLegend();renderPanels()">
+    </div></div></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-p" onclick="T(&#39;select&#39;)"><i class="ti ti-arrow-right"></i> Select companies</button>
+      <button class="btn" onclick="T(&#39;live&#39;)"><i class="ti ti-antenna"></i> Load live orders</button>
+    </div>
+  </div>
+
+  <!-- ── SELECT COMPANIES ── -->
+  <div class="content hidden" id="tab-select">
+    <div class="stats-row" id="sel-stats"></div>
+    <div class="ctrls">
+      <div class="sw"><i class="ico ti ti-search"></i><input class="inp" id="search" placeholder="Search name or postal code…" oninput="renderCo()"></div>
+      <select class="inp" id="tf" onchange="renderCo()">
+        <option value="">All times</option>
+        <option>08:00</option><option>11:00</option><option>11:15</option><option>11:30</option>
+        <option>11:45</option><option>12:00</option><option>12:15</option><option>12:30</option>
+        <option value="13:00">13:00+</option>
+      </select>
+      <select class="inp" id="pf" onchange="renderCo()">
+        <option value="">All areas</option>
+        <option value="101">101xx · Mitte</option>
+        <option value="102">102xx · Friedrichshain</option>
+        <option value="103">103xx · Kreuzberg</option>
+        <option value="104">104xx · Prenzlauer Berg</option>
+        <option value="105">105xx · Tiergarten</option>
+        <option value="108">108xx · Schöneberg</option>
+        <option value="12">12xxx · South/East</option>
+        <option value="13">13xxx · North</option>
+        <option value="14">14xxx · SW</option>
+        <option value="no">No postal</option>
+      </select>
+      <button class="btn" onclick="selAll()"><i class="ti ti-circle-check"></i> All</button>
+      <button class="btn btn-d" onclick="clearSel()"><i class="ti ti-x"></i> Clear</button>
+    </div>
+    <div class="cgrid" id="co-list"></div>
+  </div>
+  <div class="selbar hidden" id="sel-footer">
+    <span style="font-size:12px;color:var(--txt3)"><strong id="sel-cnt">0</strong> companies selected</span>
+    <button class="btn btn-g" onclick="gotoRoute()"><i class="ti ti-wand"></i> Auto-assign to drivers</button>
+  </div>
+
+  <!-- ── ROUTES ── -->
+  <div class="content hidden" id="tab-route">
+    <div class="stats-row" id="route-stats"></div>
+    <div class="ctrls" style="margin-bottom:10px">
+      <button class="btn btn-p" onclick="autoAssign()"><i class="ti ti-wand"></i> Re-optimize</button>
+      <button class="btn" onclick="addDriver()"><i class="ti ti-plus"></i> Add driver</button>
+      <button class="btn" onclick="T(&#39;select&#39;)"><i class="ti ti-arrow-left"></i> Edit selection</button>
+    </div>
+    <div class="ctrls" style="margin-bottom:14px;padding:10px 12px;background:var(--surf2);border-radius:var(--r);align-items:center">
+      <i class="ti ti-calendar-event" style="color:var(--acc);font-size:18px"></i>
+      <input type="date" id="route-date" class="inp" style="width:155px" onchange="onRouteDateChange()">
+      <button class="btn btn-g" onclick="saveDayRoute()" title="Save this day&#39;s route"><i class="ti ti-device-floppy"></i> Save day</button>
+      <button class="btn" onclick="openSavedDays()" title="Load a previously saved day"><i class="ti ti-folder"></i> Saved days <span id="saved-days-count" class="nbadge" style="background:var(--txt3)">12</span></button>
+      <span style="width:1px;height:24px;background:var(--brd);margin:0 4px"></span>
+      <button class="btn btn-g" onclick="exportXL()"><i class="ti ti-file-excel"></i> Export Excel</button>
+      <button class="btn" onclick="document.getElementById(&#39;route-import-file&#39;).click()"><i class="ti ti-file-import"></i> Import Excel</button>
+      <input type="file" id="route-import-file" accept=".xlsx,.xls" style="display:none" onchange="importRouteXL(event)">
+      <span style="width:1px;height:24px;background:var(--brd);margin:0 4px"></span>
+      <button class="btn" onclick="printRoutes(&#39;all&#39;)" title="Print all driver sheets"><i class="ti ti-printer"></i> Print sheets</button>
+    </div>
+    <div id="drv-panels"></div>
+  </div>
+
+  <!-- ── MAP ── -->
+  <div class="content map-content hidden" id="tab-map">
+    <div class="map-wrap">
+      <div id="leafmap"></div>
+      <div class="map-ctrl-panel" id="map-ctrl">
+        <div class="map-ctrl-title"><i class="ti ti-search"></i> Find a company</div>
+        <div style="position:relative;margin-bottom:12px">
+          <input class="inp" id="map-search" placeholder="Search company or postal…" autocomplete="off" oninput="searchMapCompany(this.value)" onfocus="searchMapCompany(this.value)" style="width:100%;font-size:12px;padding:7px 28px 7px 10px">
+          <button id="map-search-clear" onclick="clearMapSearch()" title="Clear" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:none;cursor:pointer;color:var(--txt3);font-size:14px;display:none">
+            <i class="ti ti-x"></i>
+          </button>
+          <div id="map-search-results" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:1100;background:var(--surf);border:1px solid var(--brd2);border-radius:var(--r);box-shadow:0 6px 20px rgba(0,0,0,.15);max-height:260px;overflow-y:auto;margin-top:3px"></div>
+        </div>
+        <div class="divider"></div>
+        <div class="map-ctrl-title"><i class="ti ti-stack-2"></i> Map view</div>
+        <div style="margin-bottom:10px">
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:500;margin-bottom:5px">
+            <input type="radio" name="mapView" value="routes" checked="" onchange="setMapView(&#39;routes&#39;)" style="accent-color:var(--acc)">
+            <i class="ti ti-route" style="font-size:14px;color:var(--acc)"></i> Assigned routes
+          </label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:500">
+            <input type="radio" name="mapView" value="all" onchange="setMapView(&#39;all&#39;)" style="accent-color:var(--acc)">
+            <i class="ti ti-building-store" style="font-size:14px;color:var(--txt3)"></i> All companies <span id="all-co-count" style="font-size:10px;color:var(--txt3);font-weight:700"></span>
+          </label>
+        </div>
+        <div class="divider"></div>
+        <div id="all-co-filter" class="hidden" style="margin-bottom:10px">
+          <div style="font-size:10px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Show on this day</div>
+          <select class="inp" id="all-co-day" onchange="refreshMap()" style="width:100%;font-size:12px;padding:5px 8px">
+            <option value="">Every company</option>
+            <option value="mon">Monday only</option>
+            <option value="tue">Tuesday only</option>
+            <option value="wed">Wednesday only</option>
+            <option value="thu">Thursday only</option>
+            <option value="fri">Friday only</option>
+          </select>
+          <div style="font-size:10px;color:var(--txt3);margin-top:7px;line-height:1.5">
+            <i class="ti ti-info-circle"></i> Nearby pins group into clusters. Click a cluster to zoom in. Companies at the same address fan out when you click.
+          </div>
+          <div class="divider"></div>
+          <div style="font-size:10px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Missing locations</div>
+          <div id="geo-missing-info" style="font-size:11px;color:var(--txt2);margin-bottom:7px"></div>
+          <button class="btn btn-sm" style="width:100%" onclick="geocodeMissing()" id="geo-btn"><i class="ti ti-map-pin-search"></i> Add map locations from addresses</button>
+          <div id="geo-status" style="font-size:10px;color:var(--acc);margin-top:6px;display:none"></div>
+        </div>
+        <div id="routes-controls">
+        <div class="map-ctrl-title" style="margin-top:2px"><i class="ti ti-eye"></i> Routes</div>
+        <div id="map-toggles"></div>
+        <div class="divider"></div>
+        <div style="margin-bottom:8px">
+          <div style="font-size:10px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Route lines</div>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:500;margin-bottom:5px">
+            <input type="radio" name="routeMode" value="road" checked="" onchange="setRouteMode(&#39;road&#39;)" style="accent-color:var(--acc)">
+            <i class="ti ti-road" style="font-size:14px;color:var(--acc)"></i> Real roads (OSRM)
+          </label>
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;font-weight:500">
+            <input type="radio" name="routeMode" value="straight" onchange="setRouteMode(&#39;straight&#39;)" style="accent-color:var(--acc)">
+            <i class="ti ti-line" style="font-size:14px;color:var(--txt3)"></i> Straight lines
+          </label>
+        </div>
+        <div id="route-loading" class="hidden" style="font-size:11px;color:var(--acc);padding:4px 0;display:flex;align-items:center;gap:5px">
+          <span style="display:inline-block;width:10px;height:10px;border:2px solid var(--acc);border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite"></span>
+          Loading routes…
+        </div>
+        </div><!-- /routes-controls -->
+        <div class="divider"></div>
+        <button class="btn btn-sm" style="width:100%" onclick="fitMap()"><i class="ti ti-focus-2"></i> Fit map</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── COMPANY DB ── -->
+  <div class="content hidden" id="tab-db">
+    <div class="panel">
+      <div class="ptitle">
+        <i class="ti ti-database"></i> Company database
+        <span style="font-size:11px;color:var(--txt3);font-weight:400" id="db-count"></span>
+        <div class="ptitle-right">
+          <button class="btn" onclick="removeDuplicates()"><i class="ti ti-copy-off"></i> Remove duplicates</button>
+          <button class="btn btn-p" onclick="openAdd()"><i class="ti ti-plus"></i> Add company</button>
+        </div>
+      </div>
+      <div class="ctrls" style="margin-bottom:12px">
+        <div class="sw"><i class="ico ti ti-search"></i><input class="inp" id="db-q" placeholder="Search name, postal, area…" oninput="renderDB()"></div>
+        <select class="inp" id="db-day" onchange="renderDB()">
+          <option value="">All days</option>
+          <option value="mon">Monday</option><option value="tue">Tuesday</option>
+          <option value="wed">Wednesday</option><option value="thu">Thursday</option>
+          <option value="fri">Friday</option>
+        </select>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="db-table" id="db-tbl">
+          <thead><tr>
+            <th>Company</th><th>Postal</th><th>Area</th>
+            <th>Time</th><th>Window</th><th>Days</th><th style="width:80px"></th>
+          </tr></thead>
+          <tbody id="db-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── IMPORT ── -->
+  <div class="content hidden" id="tab-import">
+    <div class="panel" style="border:1.5px solid var(--acc-brd)">
+      <div class="ptitle"><i class="ti ti-database-import"></i> Sync from Admin (real postal codes &amp; addresses)</div>
+      <div class="info-bar"><i class="ti ti-info-circle"></i> <span><strong>Step 1:</strong> while logged into admin, open <code style="background:var(--surf);padding:1px 5px;border-radius:4px;font-size:11px">https://adminapi.bellabona.com/api/companies</code> in a new tab → <strong>Ctrl+A</strong> then <strong>Ctrl+C</strong>. <strong>Step 2:</strong> paste it below and click Load. This fills every branch's real postal code, street address &amp; delivery time.</span></div>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <a class="btn btn-sm" href="https://adminapi.bellabona.com/api/companies" target="_blank" rel="noopener"><i class="ti ti-external-link"></i> Open the data page</a>
+      </div>
+      <textarea class="inp" id="admin-json" style="width:100%;height:120px;font-family:monospace;font-size:11px" placeholder="Paste the JSON from adminapi.bellabona.com/api/companies here…"></textarea>
+      <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-p" onclick="importAdminJSON()"><i class="ti ti-arrow-right"></i> Load &amp; sync</button>
+        <button class="btn btn-ghost" onclick="document.getElementById(&#39;admin-json&#39;).value=&#39;&#39;">Clear</button>
+        <span style="width:1px;height:22px;background:var(--brd)"></span>
+        <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="checkbox" id="admin-only-active" checked="" style="width:15px;height:15px"> Only active branches
+        </label>
+        <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="checkbox" id="admin-add-new" checked="" style="width:15px;height:15px"> Add new branches
+        </label>
+        <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="checkbox" id="admin-overwrite" checked="" style="width:15px;height:15px"> Update existing
+        </label>
+        <label style="font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="checkbox" id="admin-skip-catering" style="width:15px;height:15px"> Skip "Catering -" duplicates
+        </label>
+      </div>
+      <div id="admin-result" style="margin-top:16px"></div>
+    </div>
+
+    <div class="panel">
+      <div class="ptitle"><i class="ti ti-file-upload"></i> Import a simple company list</div>
+      <div class="info-bar"><i class="ti ti-info-circle"></i> Upload .xlsx or .csv with just company names (to select them for routing). Use a column named "company" or "name" — or the first column is used automatically.</div>
+      <div class="upload-zone" id="upzone" onclick="document.getElementById(&#39;fi&#39;).click()" ondragover="dov(event)" ondragleave="dlv()" ondrop="ddr(event)">
+        <i class="ti ti-cloud-upload" style="font-size:36px;color:var(--txt3);display:block;margin-bottom:10px"></i>
+        <div style="font-size:14px;font-weight:600">Click to upload or drag &amp; drop</div>
+        <div style="font-size:12px;color:var(--txt3);margin-top:5px">.xlsx and .csv supported</div>
+      </div>
+      <input type="file" id="fi" accept=".csv,.xlsx" style="display:none" onchange="handleFile(event)">
+      <div id="imp-result" style="margin-top:16px"></div>
+    </div>
+  </div>
+
+  <!-- ── LIVE ORDERS ── -->
+  <div class="content hidden" id="tab-live">
+    <div class="panel">
+      <div class="ptitle"><i class="ti ti-antenna"></i> Load from dispatcher API
+        <div class="ptitle-right"><button class="btn btn-sm btn-ghost" onclick="toggleApiSettings()"><i class="ti ti-settings"></i> API settings</button></div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+        <input type="date" id="live-date" class="inp" style="width:160px">
+        <button class="btn btn-p" onclick="fetchLive()"><i class="ti ti-cloud-download"></i> Fetch orders</button>
+        <span id="live-st" style="font-size:12px;color:var(--txt3)"></span>
+      </div>
+
+      <!-- API settings (collapsible) -->
+      <div id="api-settings" class="hidden" style="background:var(--surf2);border:1px solid var(--brd);border-radius:var(--r);padding:13px;margin-bottom:12px">
+        <div style="font-size:11px;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">Connection</div>
+
+        <div style="display:grid;grid-template-columns:1fr;gap:10px">
+          <div>
+            <label class="form-label">API URL <span style="font-weight:400;color:var(--txt3)">(use {date} as placeholder)</span></label>
+            <input class="inp" id="api-url" style="width:100%;font-family:monospace;font-size:11px" placeholder="https://kapi.bellabona.com/api/dispatcher?deliveryDate={date}">
+          </div>
+
+          <div>
+            <label class="form-label">Authentication method</label>
+            <select class="inp" id="api-auth-type" style="width:100%" onchange="onAuthTypeChange()">
+              <option value="cookie">Browser session / cookie (default)</option>
+              <option value="bearer">Bearer token (Authorization header)</option>
+              <option value="apikey">API key (custom header)</option>
+              <option value="query">API key in URL (query parameter)</option>
+            </select>
+          </div>
+
+          <div id="api-token-row" class="hidden">
+            <label class="form-label">Token / API key</label>
+            <input class="inp" id="api-token" type="password" style="width:100%;font-family:monospace;font-size:11px" placeholder="Paste the token your admin gave you">
+          </div>
+
+          <div id="api-header-row" class="hidden">
+            <label class="form-label">Header name <span style="font-weight:400;color:var(--txt3)">(e.g. X-API-Key)</span></label>
+            <input class="inp" id="api-header-name" style="width:100%;font-family:monospace;font-size:11px" placeholder="X-API-Key">
+          </div>
+
+          <div id="api-query-row" class="hidden">
+            <label class="form-label">Query parameter name <span style="font-weight:400;color:var(--txt3)">(e.g. api_key)</span></label>
+            <input class="inp" id="api-query-name" style="width:100%;font-family:monospace;font-size:11px" placeholder="api_key">
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-sm btn-p" onclick="saveApiConfig()"><i class="ti ti-device-floppy"></i> Save settings</button>
+          <button class="btn btn-sm" onclick="testApiConnection()"><i class="ti ti-plug"></i> Test connection</button>
+          <button class="btn btn-sm btn-ghost" onclick="clearApiConfig()">Reset</button>
+        </div>
+        <div style="font-size:10px;color:var(--txt3);margin-top:8px;line-height:1.5">
+          <i class="ti ti-lock"></i> Token is stored only in this browser (localStorage). It is never sent anywhere except the API URL above. The app only makes read-only GET requests.
+        </div>
+      </div>
+
+      <div class="info-bar"><i class="ti ti-info-circle"></i> <span>Don't have a token yet? Use <strong>Paste JSON</strong> below — it always works. To set up direct fetching, see the email template in <strong>API settings → Test connection</strong> diagnostics.</span></div>
+    </div>
+    <div class="panel">
+      <div class="ptitle"><i class="ti ti-clipboard-data"></i> Paste JSON (always works)</div>
+      <p style="font-size:12px;color:var(--txt2);margin-bottom:10px;line-height:1.6">
+        While logged in, open <code style="background:var(--surf2);padding:1px 6px;border-radius:4px;font-size:11px">https://kapi.bellabona.com/api/dispatcher?deliveryDate=YYYY-MM-DD</code> → Ctrl+A → Ctrl+C → paste below
+      </p>
+      <textarea class="inp" id="json-paste" style="width:100%;height:90px;font-family:monospace;font-size:11px" placeholder="Paste raw JSON here…"></textarea>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="btn btn-p" onclick="parsePaste()"><i class="ti ti-arrow-right"></i> Load</button>
+        <button class="btn btn-ghost" onclick="document.getElementById(&#39;json-paste&#39;).value=&#39;&#39;">Clear</button>
+      </div>
+    </div>
+    <div id="live-results"></div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- ═══════════════ MODAL ═══════════════ -->
+<div class="modal-bg hidden" id="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modal-ttl">Add Company</span>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Company name *</label>
+      <input class="inp form-inp" id="m-name" placeholder="e.g. Acme GmbH">
+    </div>
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label class="form-label">Postal code</label>
+        <input class="inp form-inp" id="m-postal" placeholder="e.g. 10243" maxlength="5">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Delivery time *</label>
+        <input class="inp form-inp" type="time" id="m-time">
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Address <span style="font-weight:400;color:var(--txt3)">(for map pin)</span></label>
+      <input class="inp form-inp" id="m-addr" placeholder="e.g. Friedrichstraße 100, Berlin">
+    </div>
+    <div class="form-row">
+      <label class="form-label">Delivery days</label>
+      <div class="day-checkboxes">
+        <label class="day-cb" id="dcb-mon"><input type="checkbox" id="mc-mon" onchange="updDCB(&#39;mon&#39;)"> Mon</label>
+        <label class="day-cb" id="dcb-tue"><input type="checkbox" id="mc-tue" onchange="updDCB(&#39;tue&#39;)"> Tue</label>
+        <label class="day-cb" id="dcb-wed"><input type="checkbox" id="mc-wed" onchange="updDCB(&#39;wed&#39;)"> Wed</label>
+        <label class="day-cb" id="dcb-thu"><input type="checkbox" id="mc-thu" onchange="updDCB(&#39;thu&#39;)"> Thu</label>
+        <label class="day-cb" id="dcb-fri"><input type="checkbox" id="mc-fri" onchange="updDCB(&#39;fri&#39;)"> Fri</label>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Notes</label>
+      <input class="inp form-inp" id="m-notes" placeholder="Optional notes…">
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--brd)">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-p" onclick="saveCompany()"><i class="ti ti-check"></i> Save company</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ADD STOP MODAL ═══════════════ -->
+<div class="modal-bg hidden" id="add-stop-modal" onclick="if(event.target===this)closeAddStop()">
+  <div class="modal" style="width:440px">
+    <div class="modal-title">
+      <span>Add stop to <strong id="add-stop-drv-name"></strong></span>
+      <button class="btn btn-ghost btn-sm" onclick="closeAddStop()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="info-bar" style="margin-bottom:12px"><i class="ti ti-info-circle"></i> Search and click companies to add them to this driver's route.</div>
+    <div class="sw" style="margin-bottom:10px"><i class="ico ti ti-search"></i><input class="inp" id="add-stop-q" placeholder="Search company…" oninput="renderAddStopList()" style="width:100%;padding-left:32px"></div>
+    <div id="add-stop-list" style="max-height:320px;overflow-y:auto;border:1px solid var(--brd);border-radius:var(--r)"></div>
+    <div style="margin-top:14px;display:flex;justify-content:flex-end"><button class="btn btn-ghost" onclick="closeAddStop()">Done</button></div>
+  </div>
+</div>
+
+<!-- ── SAVED DAYS MODAL ── -->
+<div class="modal-bg hidden" id="saved-days-modal" onclick="if(event.target===this)closeSavedDays()">
+  <div class="modal" style="width:520px">
+    <div class="modal-title">
+      <span><i class="ti ti-calendar-stats"></i> Saved daily routes</span>
+      <button class="btn btn-ghost btn-sm" onclick="closeSavedDays()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="info-bar" style="margin-bottom:12px"><i class="ti ti-info-circle"></i> Each day's full route (all drivers and stops) is saved separately. Load any day to restore it exactly.</div>
+    <div id="saved-days-list" style="max-height:380px;overflow-y:auto;border:1px solid var(--brd);border-radius:var(--r)"></div>
+    <div style="margin-top:14px;display:flex;justify-content:flex-end"><button class="btn btn-ghost" onclick="closeSavedDays()">Close</button></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  CONSTANTS & DATA
+// ══════════════════════════════════════════════════════
+const COLORS=['#1a56db','#0e7444','#c2410c','#7c3aed','#b45309','#be185d','#0369a1','#065f46','#854d0e','#166534'];
+const CLR_BG=['#eff4ff','#ecfdf3','#fff7ed','#f5f3ff','#fffbeb','#fdf2f8','#e0f2fe','#ecfdf5','#fefce8','#f0fdf4'];
+const AREA={'10115':'Mitte','10117':'Mitte','10119':'Mitte','10178':'Mitte','10179':'Mitte','10243':'Friedrichshain','10245':'Friedrichshain','10247':'Friedrichshain','10249':'Friedrichshain','10317':'Lichtenberg','10365':'Lichtenberg','10369':'Lichtenberg','10405':'Prenzlauer Berg','10555':'Tiergarten','10557':'Tiergarten','10559':'Tiergarten','10587':'Charlottenburg','10589':'Charlottenburg','10623':'Charlottenburg','10783':'Schöneberg','10785':'Schöneberg','10787':'Wilmersdorf','10789':'Wilmersdorf','10823':'Schöneberg','10827':'Schöneberg','10829':'Schöneberg','10963':'Kreuzberg','10965':'Kreuzberg','10969':'Kreuzberg','10997':'Kreuzberg','10999':'Kreuzberg','12099':'Tempelhof','12103':'Tempelhof','12247':'Steglitz','12353':'Neukölln','12487':'Treptow','12489':'Treptow','12555':'Köpenick','12681':'Marzahn','12687':'Marzahn','13086':'Weißensee','13187':'Pankow','13355':'Wedding','13407':'Reinickendorf','13509':'Reinickendorf','13599':'Spandau','14195':'Steglitz'};
+const PC={'10115':[52.532,13.383],'10117':[52.514,13.390],'10119':[52.527,13.404],'10178':[52.520,13.406],'10179':[52.514,13.413],'10243':[52.507,13.450],'10245':[52.505,13.455],'10247':[52.514,13.458],'10249':[52.524,13.462],'10317':[52.502,13.500],'10365':[52.508,13.488],'10369':[52.518,13.480],'10405':[52.535,13.428],'10555':[52.521,13.336],'10557':[52.529,13.330],'10559':[52.538,13.324],'10587':[52.514,13.313],'10589':[52.521,13.304],'10623':[52.508,13.325],'10783':[52.497,13.362],'10785':[52.504,13.371],'10787':[52.499,13.337],'10789':[52.499,13.330],'10823':[52.488,13.355],'10827':[52.481,13.345],'10829':[52.478,13.358],'10963':[52.497,13.388],'10965':[52.488,13.382],'10969':[52.494,13.406],'10997':[52.501,13.427],'10999':[52.497,13.422],'12099':[52.468,13.384],'12103':[52.462,13.378],'12247':[52.434,13.334],'12353':[52.454,13.450],'12487':[52.454,13.492],'12489':[52.435,13.530],'12555':[52.454,13.570],'12681':[52.525,13.560],'12687':[52.535,13.570],'13086':[52.554,13.448],'13187':[52.568,13.398],'13355':[52.540,13.370],'13407':[52.578,13.318],'13509':[52.599,13.298],'13599':[52.534,13.205],'14195':[52.462,13.285]};
+
+// Munich-area postal codes (8xxxx) — district-center coordinates
+const PC_MUC={
+ '80331':[48.137,11.575],'80333':[48.146,11.570],'80335':[48.143,11.553],'80336':[48.131,11.553],
+ '80337':[48.124,11.555],'80339':[48.135,11.537],'80469':[48.128,11.572],'80538':[48.142,11.591],
+ '80539':[48.147,11.583],'80634':[48.150,11.535],'80636':[48.155,11.546],'80637':[48.166,11.535],
+ '80638':[48.165,11.515],'80639':[48.152,11.510],'80686':[48.134,11.521],'80687':[48.143,11.508],
+ '80689':[48.135,11.480],'80796':[48.165,11.572],'80797':[48.160,11.560],'80798':[48.155,11.572],
+ '80799':[48.152,11.578],'80801':[48.160,11.586],'80802':[48.162,11.588],'80803':[48.169,11.587],
+ '80804':[48.178,11.585],'80805':[48.180,11.601],'80807':[48.187,11.595],'80809':[48.176,11.556],
+ '80933':[48.215,11.567],'80935':[48.198,11.560],'80937':[48.192,11.575],'80939':[48.196,11.605],
+ '80992':[48.178,11.522],'80993':[48.187,11.534],'80995':[48.205,11.540],'80997':[48.190,11.495],
+ '80999':[48.197,11.470],'81241':[48.142,11.460],'81243':[48.145,11.445],'81245':[48.151,11.435],
+ '81247':[48.158,11.450],'81249':[48.160,11.420],'81369':[48.115,11.535],'81371':[48.120,11.548],
+ '81373':[48.123,11.530],'81375':[48.118,11.490],'81377':[48.110,11.490],'81379':[48.095,11.530],
+ '81475':[48.085,11.495],'81476':[48.075,11.500],'81477':[48.070,11.515],'81479':[48.060,11.540],
+ '81539':[48.110,11.595],'81541':[48.115,11.585],'81543':[48.108,11.575],'81545':[48.095,11.580],
+ '81547':[48.100,11.560],'81549':[48.090,11.610],'81667':[48.130,11.600],'81669':[48.123,11.595],
+ '81671':[48.125,11.615],'81673':[48.130,11.625],'81675':[48.140,11.610],'81677':[48.148,11.617],
+ '81679':[48.155,11.620],'81735':[48.115,11.640],'81737':[48.105,11.650],'81739':[48.095,11.660],
+ '81825':[48.130,11.660],'81827':[48.125,11.675],'81829':[48.135,11.690],'81925':[48.155,11.640],
+ '81927':[48.160,11.655],'81929':[48.170,11.660],'82008':[48.065,11.605],'82024':[48.050,11.570],
+ '82031':[48.045,11.555],'82041':[48.035,11.600],'82049':[48.030,11.530],'82054':[48.000,11.560],
+ '82065':[48.060,11.460],'82008':[48.065,11.605],'85540':[48.150,11.760],'85551':[48.080,11.730],
+ '85622':[48.075,11.770],'85630':[48.095,11.780],'85737':[48.250,11.560],'85748':[48.265,11.670]
+};
+// merge Munich into PC
+Object.assign(PC, PC_MUC);
+
+// ── GEOCODE CACHE: company name → [lat,lng] (from address lookup) ──
+let GEO = {};
+try{ GEO = JSON.parse(localStorage.getItem('bb_geocache_v1')||'{}'); }catch(e){ GEO={}; }
+function saveGeo(){ try{ localStorage.setItem('bb_geocache_v1', JSON.stringify(GEO)); }catch(e){} }
+
+// Resolve coordinates for a company: geocoded address first, then postal table
+function coordFor(c){
+  if(!c) return null;
+  if(GEO[c.name]) return GEO[c.name];
+  if(c.postal && PC[c.postal]) return PC[c.postal];
+  return null;
+}
+
+let DB = [{"name":"IFX Corporate Services GmbH","postal":"10365","time":"12:30","mon":0,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"KWS Berlin","postal":"10783","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Team Romain - G Esports (Ella-Barowsky)","postal":"10829","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"TIB Molbiol Syntheselabor","postal":"12103","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Upvest","postal":"10405","time":"11:30","mon":0,"tue":0,"wed":1,"thu":0,"fri":1},{"name":"4flow SE","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Abo24Plus GmbH","postal":"","time":"12:00","mon":0,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Adecco Group Technology Center GmbH","postal":"10243","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"adesso SE","postal":"","time":"11:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Admin Makalu GmbH","postal":"","time":"18:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Adviqo","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Adyen N.V. Berlin","postal":"10117","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Affinidi","postal":"","time":"11:30","mon":0,"tue":0,"wed":0,"thu":1,"fri":0},{"name":"Agency for the Future GmbH (Creative 2 floor)","postal":"","time":"11:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Agency for the Future GmbH (Tech 4 floor)","postal":"","time":"11:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Agoda","postal":"","time":"11:30","mon":0,"tue":1,"wed":0,"thu":1,"fri":0},{"name":"Agora Energiewende","postal":"10178","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Aignostics GmbH\u200d","postal":"10555","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Aiven Deutschland GmbH","postal":"","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Akelius lunch","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Alice - Delivery Hero SE","postal":"10117","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Almedia GmbH","postal":"10783","time":"12:15","mon":0,"tue":1,"wed":0,"thu":1,"fri":0},{"name":"Alteos GmbH","postal":"10789","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Amanda - Delivery Hero SE","postal":"10117","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Amazon Berlin 2025","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Amazon Berlin BB","postal":"10178","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"ANH Hausbesitz GmbH & Co. Kommanditgesellschaft","postal":"","time":"12:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"antoni Holding GmbH","postal":"","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Atolls Germany GmbH - BER - ex 6MM","postal":"","time":"12:00","mon":0,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Atolls Germany GmbH - Berlin","postal":"","time":"12:00","mon":0,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Atolls GmbH - Berlin","postal":"","time":"12:00","mon":0,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"B.B.S. Bauer\u00b4s Buildings Services GmbH","postal":"","time":"13:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Bahnhofstr - degewo","postal":"","time":"11:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Banxware GmbH","postal":"","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"BB KC concepcion","postal":"","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"BCG Digital Ventures GmbH","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"BCL GmbH - BER","postal":"10115","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Beat81","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Bella & Bona Berlin - Office (Space Shack)","postal":"","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"BER 12 - DInner","postal":"","time":"17:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Ber 12 - Lunch","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Ber 13","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"BER 13","postal":"","time":"12:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Berlin Brands Group, Chal-Tech GmbH","postal":"","time":"11:45","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Berlin Bytes","postal":"10405","time":"11:45","mon":0,"tue":0,"wed":0,"thu":1,"fri":0},{"name":"Berlin Heart","postal":"12247","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Berndt+Partner Communications","postal":"14195","time":"11:30","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Berndt+Partner Consultants","postal":"14195","time":"11:30","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Berndt+Partner Creality","postal":"14195","time":"11:30","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Berndt+Partner GmbH","postal":"14195","time":"11:30","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"BETTERTRUST - Berlin","postal":"","time":"12:00","mon":0,"tue":1,"wed":0,"thu":0,"fri":0},{"name":"Beyvers GmbH Extern","postal":"12099","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Beyvers GmbH Produktion","postal":"12099","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Beyvers GmbH Verwaltung","postal":"12099","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Billie GmbH","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Bitpanda - Asset Management","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Bitpanda - Business Trip","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Bitpanda - Financial Services GmbH","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Bitpanda - German Branch","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Bitpanda - Onboarding","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Blacklane","postal":"10823","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Bonial International - bonial.com","postal":"13355","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Bonial International - bonial.de","postal":"13355","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Bonial International - bonial.fr","postal":"13355","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Booking","postal":"10245","time":"11:30","mon":0,"tue":1,"wed":0,"thu":1,"fri":0},{"name":"Brunnenstr - degewo","postal":"","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"C24 Baufinanzierungsservice - Berlin","postal":"10369","time":"12:00","mon":0,"tue":1,"wed":1,"thu":0,"fri":0},{"name":"caresyntax","postal":"","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Carlo Sforza GmbH 2","postal":"","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Adecco Group Technology Center GmbH","postal":"10243","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Adyen N.V. Berlin","postal":"10117","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Affinidi","postal":"","time":"11:30","mon":0,"tue":0,"wed":0,"thu":1,"fri":0},{"name":"catering - Agency for the Future GmbH (Creative)","postal":"","time":"11:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Agency for the Future GmbH (Tech)","postal":"","time":"11:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Aignostics GmbH\u200d","postal":"10555","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Almedia GmbH","postal":"10783","time":"12:15","mon":0,"tue":1,"wed":0,"thu":1,"fri":0},{"name":"Catering - Alteos GmbH","postal":"10789","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Catering - Arup Deutschland GmbH","postal":"","time":"12:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Atolls Germany GmbH - Berlin","postal":"","time":"12:00","mon":0,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Catering - Bahnhofstr - degewo","postal":"","time":"11:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - BCL GmbH - BER","postal":"10115","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Berlin Bytes","postal":"10405","time":"11:45","mon":0,"tue":0,"wed":0,"thu":1,"fri":0},{"name":"Catering - Berlin Heart","postal":"12247","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Berndt+Partner GmbH","postal":"14195","time":"11:30","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Catering - Bitpanda - Asset Management","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Bitpanda - Business Trip","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Bitpanda - Financial Services GmbH","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Bitpanda - German Branch","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Bonial International","postal":"13355","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Booking","postal":"10245","time":"11:30","mon":1,"tue":0,"wed":1,"thu":0,"fri":1},{"name":"Catering - Brunnenstr - degewo","postal":"","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - C24 Baufinanzierungsservice - Berlin","postal":"10369","time":"12:00","mon":0,"tue":1,"wed":1,"thu":0,"fri":0},{"name":"Catering - charles GmbH","postal":"10115","time":"12:00","mon":0,"tue":0,"wed":0,"thu":1,"fri":0},{"name":"Catering - Companisto","postal":"10997","time":"12:30","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Catering - Expert Systems AG","postal":"10589","time":"12:00","mon":0,"tue":0,"wed":0,"thu":1,"fri":0},{"name":"Catering - gentlemates","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - GSK - Extra orders","postal":"","time":"11:30","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Catering - Hampton by Hilton Berlin City West","postal":"10623","time":"11:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Holoplot GmbH (Alboinstr.)","postal":"","time":"11:30","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Catering - Holoplot GmbH (Ring)","postal":"","time":"11:30","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Catering - Ingenieurb\u00fcro R\u00fcdiger Jockwer GmbH","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Catering - iSi Automotive Berlin","postal":"13407","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Joachim-Gottschalk - degewo","postal":"","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Karmine Corp","postal":"","time":"11:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Kayak Germany GmbH","postal":"10245","time":"11:30","mon":0,"tue":1,"wed":0,"thu":1,"fri":0},{"name":"Catering - King - Midasplayer Vertriebs GmbH","postal":"10245","time":"11:30","mon":0,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Catering - Koppla","postal":"","time":"12:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - KoRo Handels GmbH","postal":"10827","time":"12:20","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Kurf\u00fcrstenstr - degewo","postal":"","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Lautsprecher Teufel","postal":"10787","time":"11:30","mon":0,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Catering - Leapsome Office","postal":"10115","time":"11:45","mon":0,"tue":1,"wed":0,"thu":1,"fri":0},{"name":"Catering - Lovehoney Group","postal":"10249","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Mehrower Allee","postal":"12687","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Mektec Manufacturing Corporation","postal":"13407","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Mindspace Friedrichstra\u00dfe","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Mindspace Krausenstra\u00dfe","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Mindspace Skalitzer Str.","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Mindspace Zimmerstra\u00dfe","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Momox SE","postal":"10317","time":"11:30","mon":0,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Catering - Moonfare GmbH","postal":"","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - nexnet GmbH","postal":"10963","time":"12:00","mon":0,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Catering - NIKE (powered by CBRE)","postal":"10243","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Omicron Energy Solutions","postal":"12099","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Omio","postal":"10245","time":"11:45","mon":0,"tue":1,"wed":0,"thu":1,"fri":0},{"name":"Catering - On Cloud","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - PenCef Pharma GmbH","postal":"13509","time":"12:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Personio Berlin","postal":"10119","time":"11:45","mon":0,"tue":0,"wed":1,"thu":1,"fri":0},{"name":"Catering - Priceline","postal":"","time":"11:30","mon":0,"tue":1,"wed":0,"thu":1,"fri":0},{"name":"Catering - ProBioGen AG","postal":"13086","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Project A Services GmbH & Co. Kg","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - RITUALS Cosmetics","postal":"10789","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Safe Labs (ex Core Contributors)","postal":"10179","time":"12:00","mon":0,"tue":1,"wed":0,"thu":1,"fri":0},{"name":"Catering - Semrush Berlin","postal":"10117","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Shiftmove","postal":"10243","time":"11:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - TAM","postal":"","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - TeamViewer - Berlin","postal":"","time":"12:30","mon":0,"tue":1,"wed":0,"thu":1,"fri":0},{"name":"Catering - Techspace K\u00f6pi","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - TIB Molbiol Syntheselabor","postal":"12103","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Catering - Upvest GmbH","postal":"10405","time":"11:30","mon":0,"tue":0,"wed":1,"thu":0,"fri":1},{"name":"Catering - Viessmann Climate Solutions","postal":"10117","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Catering White & Case","postal":"","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"catering/blacklane","postal":"10823","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Central One - The Midtown Offices","postal":"","time":"12:30","mon":0,"tue":0,"wed":1,"thu":0,"fri":1},{"name":"charles GmbH","postal":"10115","time":"12:00","mon":0,"tue":0,"wed":0,"thu":1,"fri":0},{"name":"Cognita Deutschland GmbH","postal":"10115","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"commehr GmbH","postal":"","time":"12:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Commercetools","postal":"","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Companisto","postal":"10997","time":"12:30","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Covivio Immobilien GmbH","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"CYCLE Bl\u00fccherstra\u00dfe","postal":"","time":"12:30","mon":0,"tue":0,"wed":0,"thu":0,"fri":1},{"name":"CYCLE Lobeckstra\u00dfe","postal":"","time":"12:30","mon":0,"tue":0,"wed":0,"thu":0,"fri":1},{"name":"Databricks - Berlin","postal":"10179","time":"11:30","mon":1,"tue":0,"wed":0,"thu":0,"fri":0},{"name":"Die Christengemeinschaft Foundation Catering","postal":"","time":"12:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Digital Charging Solutions - Berlin","postal":"10178","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"DKJS","postal":"","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Doctolib GmbH Catering - Berlin","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Dott","postal":"","time":"11:45","mon":0,"tue":1,"wed":0,"thu":1,"fri":0},{"name":"Drees & Sommer SE","postal":"","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"EDGE Technologies GmbH","postal":"10557","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"EEF - Office","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"ELEMENT Insurance","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Engelhart CTP Renewables GmbH","postal":"10587","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Enpal B.V.","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"ENRS","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Epikur Software GmbH","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Expert Systems AG","postal":"10589","time":"12:00","mon":0,"tue":0,"wed":0,"thu":1,"fri":0},{"name":"Extra Order - Vegas Rouge","postal":"","time":"13:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Extra Orders - Friday - Vegas Rouge","postal":"","time":"13:00","mon":0,"tue":0,"wed":0,"thu":0,"fri":1},{"name":"Facility  - G Esports (Ella-Barowsky)","postal":"10829","time":"12:00","mon":0,"tue":1,"wed":0,"thu":0,"fri":0},{"name":"Film production LUNCH","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Flightright","postal":"","time":"12:00","mon":0,"tue":0,"wed":0,"thu":1,"fri":0},{"name":"flora&faunavisions GmbH","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Foodspring catering","postal":"","time":"17:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"foodspring GmbH","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Freshworks GmbH","postal":"10179","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Fri - Upvest GmbH","postal":"10405","time":"11:30","mon":0,"tue":0,"wed":0,"thu":0,"fri":1},{"name":"Friday - Hampton by Hilton Berlin City West","postal":"10623","time":"11:15","mon":0,"tue":0,"wed":0,"thu":0,"fri":1},{"name":"Friday - Vegas Rouge","postal":"","time":"13:00","mon":0,"tue":0,"wed":0,"thu":0,"fri":1},{"name":"FUNKE Digital GmbH","postal":"","time":"11:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"G2 Gozen - Ella-Barowsky","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"gentlemates","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"GetYourGuide Deutschland GmbH","postal":"","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"GIANTX - Excel LEC GmbH","postal":"12489","time":"11:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"GlassFlow GmbH","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Gorillas Technologies Gmbh - BKIEZ","postal":"","time":"08:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Gorillas Technologies Gmbh - CBURG","postal":"","time":"08:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Gorillas Technologies GmbH - CHARLIE","postal":"","time":"08:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Gorillas Technologies Gmbh - FBERG","postal":"","time":"08:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Gorillas Technologies Gmbh - FHAIN","postal":"","time":"08:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Gorillas technologies Gmbh - FRIEDENAU","postal":"","time":"08:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Gorillas Technologies Gmbh - GBRUNNEN","postal":"","time":"08:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Gorillas Technologies GmbH - GRUNEWALD","postal":"","time":"08:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Gorillas Technologies Gmbh - HQ","postal":"","time":"16:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Gorillas Technologies Gmbh - MITTE","postal":"","time":"08:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Gorillas technologies Gmbh - MOABIT","postal":"","time":"08:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Gorillas Technologies Gmbh - NKLLN","postal":"","time":"08:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Gorillas Technologies Gmbh - PANKOW","postal":"","time":"08:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Gorillas Technologies Gmbh - SAMARITER","postal":"","time":"08:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Gorillas Technologies Gmbh - SBERG","postal":"","time":"08:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Gorillas Technologies GmbH - STEGLITZ","postal":"","time":"08:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Gorillas technologies GmbH - TREPTOW","postal":"","time":"08:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Gorillas Technologies GmbH - WEISSENSEE","postal":"","time":"08:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Gorillas Technologies Gmbh -LIGHTHOUSE","postal":"","time":"08:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Gorillas Technologies Gmbh -SHAUSER","postal":"","time":"08:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Grover Group GmbH","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"GSK Stockmann","postal":"","time":"11:30","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Guests - NIKE (powered by CBRE)","postal":"10243","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"H4B Berlin","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Halle 2 K\u00fcche - iSi Automotive Berlin","postal":"13407","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Halle 3 K\u00fcche - iSi Automotive Berlin","postal":"13407","time":"11:35","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"hallo theo GmbH","postal":"","time":"11:45","mon":0,"tue":0,"wed":0,"thu":1,"fri":0},{"name":"H\u00c4RTING Rechtsanw\u00e4lte","postal":"","time":"12:00","mon":0,"tue":1,"wed":0,"thu":0,"fri":0},{"name":"Hays AG","postal":"","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"HB Reavis","postal":"","time":"12:00","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Health4brand Munich","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Heineken - Catering","postal":"","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Helen - Delivery Hero SE","postal":"10117","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"HelloFresh SE","postal":"","time":"11:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Hewlett Packard Enterprise","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Hive - Berlin","postal":"","time":"11:30","mon":0,"tue":0,"wed":0,"thu":0,"fri":1},{"name":"Hogan Lovells International LLP","postal":"10178","time":"12:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Holoplot GmbH (Alboinstr.)","postal":"","time":"11:30","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Holoplot GmbH (Ring)","postal":"","time":"11:30","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Holy Energy GmbH","postal":"","time":"12:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"honeysales GmbH","postal":"","time":"12:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"HQ - G Esports (Schelling)","postal":"10785","time":"11:30","mon":0,"tue":1,"wed":0,"thu":0,"fri":0},{"name":"HubSpot Germany GmbH","postal":"","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"hy Consulting Group GmbH","postal":"","time":"12:00","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Ingenieurb\u00fcro R\u00fcdiger Jockwer GmbH","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Inkitt","postal":"","time":"12:00","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Irreducible","postal":"10178","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Ivy","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"jameda GmbH Berlin","postal":"10178","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"JetBrains s.r.o.","postal":"","time":"12:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Joachim-Gottschalk - degewo","postal":"","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Karmine Corp","postal":"","time":"11:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Kayak Germany GmbH","postal":"10245","time":"11:30","mon":0,"tue":1,"wed":0,"thu":1,"fri":0},{"name":"Kim - Delivery Hero SE","postal":"10117","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Klang Games GmbH","postal":"","time":"11:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Koppla GmbH","postal":"10559","time":"12:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Kurf\u00fcrstenstr - degewo","postal":"","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"KWS Berlin GmbH","postal":"10783","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"KWS Saat SE","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Lautsprecher Teufel","postal":"10787","time":"11:30","mon":0,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Lead Forward","postal":"","time":"12:30","mon":0,"tue":1,"wed":0,"thu":0,"fri":0},{"name":"Leapsome GmbH","postal":"10115","time":"11:45","mon":0,"tue":1,"wed":0,"thu":1,"fri":0},{"name":"Leonardo Hotels Central Europe","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Lightspeed POS Germany GmbH","postal":"10179","time":"12:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Lovehoney Group","postal":"10249","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Ludwig Kameraverleih GmbH","postal":"","time":"12:00","mon":0,"tue":0,"wed":0,"thu":0,"fri":1},{"name":"Lunch catering - Krausenstrasse","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"March - April 2026 - G2 Nord (Ella-Barowsky)","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"M\u00e4rkische Allgemeine","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Mehrower Allee - degewo","postal":"12687","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Mektec Manufacturing","postal":"13407","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Members - Mindspace Zimmerstra\u00dfe","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Metacore","postal":"","time":"12:00","mon":1,"tue":0,"wed":0,"thu":0,"fri":0},{"name":"MHI Berlin GmbH","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Minddistrict","postal":"10117","time":"12:00","mon":0,"tue":1,"wed":1,"thu":0,"fri":0},{"name":"Minddistrict - Extra orders","postal":"10117","time":"12:00","mon":0,"tue":1,"wed":1,"thu":0,"fri":0},{"name":"Mindspace evening","postal":"","time":"16:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Mirantis","postal":"","time":"12:30","mon":0,"tue":0,"wed":0,"thu":1,"fri":0},{"name":"Momox SE","postal":"10317","time":"11:30","mon":0,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Monday-Thursday - Hampton by Hilton Berlin City West","postal":"10623","time":"11:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Monta Platform GmbH","postal":"","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Moss Ziegelstr","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"nexnet GmbH","postal":"10963","time":"12:00","mon":0,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Next Big Thing AG","postal":"","time":"12:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Nike (powered by CBRE) - converse.com","postal":"10243","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Nike (powered by CBRE) - nike.com","postal":"10243","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"No Voucher - King - Midasplayer Vertriebs GmbH","postal":"10245","time":"11:30","mon":0,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Nubank","postal":"","time":"11:45","mon":0,"tue":0,"wed":0,"thu":1,"fri":0},{"name":"Octopus Energy Germany GmbH - Berlin","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Odoo","postal":"10243","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"OFFICE GURU REAL","postal":"","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Office Management - Zendesk","postal":"","time":"11:30","mon":0,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"OLX Group GmbH","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Omexom Service GmbH","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Omicron Energy Solutions","postal":"12099","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Omio","postal":"10245","time":"11:45","mon":0,"tue":1,"wed":0,"thu":1,"fri":0},{"name":"On Cloud Service GmbH","postal":"10179","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Pangea Bio","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":0,"fri":0},{"name":"ParshipMeet","postal":"13355","time":"11:30","mon":0,"tue":1,"wed":1,"thu":0,"fri":0},{"name":"PayPal -  Berlin","postal":"","time":"11:15","mon":0,"tue":0,"wed":0,"thu":1,"fri":0},{"name":"PayPal - Extra Orders","postal":"","time":"11:15","mon":0,"tue":0,"wed":1,"thu":1,"fri":0},{"name":"Paypal Catering","postal":"","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Peec AI DL Tasting","postal":"","time":"11:15","mon":0,"tue":1,"wed":0,"thu":0,"fri":0},{"name":"PenCef Pharma GmbH","postal":"13509","time":"12:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Personio Berlin","postal":"10119","time":"11:45","mon":0,"tue":0,"wed":0,"thu":1,"fri":0},{"name":"Personio Berlin - personio.com","postal":"10119","time":"11:45","mon":0,"tue":0,"wed":1,"thu":1,"fri":0},{"name":"Picsart GmbH","postal":"10117","time":"12:30","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Pipedrive Catering","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Pliant GmbH","postal":"10405","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Plugsurfing - extra orders","postal":"","time":"11:30","mon":0,"tue":0,"wed":0,"thu":1,"fri":0},{"name":"Plugsurfing DL","postal":"","time":"11:30","mon":0,"tue":0,"wed":0,"thu":1,"fri":0},{"name":"Pluxee - King - Midasplayer Vertriebs GmbH","postal":"10245","time":"11:30","mon":0,"tue":1,"wed":0,"thu":1,"fri":0},{"name":"Pomelo - Berlin","postal":"10178","time":"11:15","mon":0,"tue":0,"wed":0,"thu":1,"fri":0},{"name":"Pomelo - extra orders","postal":"10178","time":"11:15","mon":0,"tue":0,"wed":1,"thu":1,"fri":0},{"name":"Priceline","postal":"","time":"11:30","mon":0,"tue":1,"wed":0,"thu":1,"fri":0},{"name":"Priceline - Guests","postal":"","time":"11:30","mon":0,"tue":1,"wed":0,"thu":1,"fri":0},{"name":"ProBioGen AG","postal":"13086","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Project A Services GmbH & Co. Kg","postal":"","time":"12:00","mon":0,"tue":1,"wed":0,"thu":0,"fri":0},{"name":"Qonto","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Qonto - Catering","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Quantic3d","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Quantica GmbH","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Quentic GmbH","postal":"10247","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"quirion - quirin PB","postal":"","time":"12:00","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"quirion - quirion","postal":"","time":"12:00","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Radisson Collection","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Revolut","postal":"","time":"11:00","mon":1,"tue":0,"wed":0,"thu":0,"fri":0},{"name":"Riot Games Tasting","postal":"","time":"11:30","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"RITUALS Cosmetics","postal":"10789","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Rose - Delivery Hero SE","postal":"10117","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Safe Labs (ex Core Contributors)","postal":"10179","time":"12:00","mon":0,"tue":1,"wed":0,"thu":1,"fri":0},{"name":"SCIENION GmbH","postal":"12489","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Semrush - Berlin","postal":"10117","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Sentech B.V.","postal":"","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"ServiceNow - Berlin","postal":"","time":"11:30","mon":0,"tue":1,"wed":0,"thu":0,"fri":0},{"name":"Seven Senders - extra orders","postal":"","time":"11:30","mon":0,"tue":1,"wed":0,"thu":1,"fri":0},{"name":"Seven Senders GmbH","postal":"","time":"11:30","mon":0,"tue":1,"wed":0,"thu":0,"fri":0},{"name":"Sharpist","postal":"","time":"12:00","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Shiftmove","postal":"10243","time":"11:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Shiftmove - avrios.com","postal":"10243","time":"11:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Shiftmove - vimcar.com","postal":"10243","time":"11:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Shoop Germany GmbH","postal":"","time":"12:00","mon":0,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Sicherheit Nord GmbH & Co. KG","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Sirius Facilities GmbH","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Smarketer Holding GmbH","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"smava","postal":"","time":"12:00","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Social Shopping Group","postal":"","time":"12:00","mon":0,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Spread AI GmbH","postal":"","time":"11:30","mon":1,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Stefanie - Delivery Hero SE","postal":"10117","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Stoeckert Architekten GmbH","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"SuitePad GmbH","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Sunday Natural Products GmbH","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"SVA System Vertrieb Alexander GmbH","postal":"","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Swannie - Delivery Hero SE","postal":"10117","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Taktile GmbH","postal":"","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"TAM","postal":"10965","time":"11:45","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Team Romain - G Esports (Ella-Barowsky)","postal":"10829","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"TeamViewer - Berlin","postal":"","time":"12:30","mon":0,"tue":1,"wed":0,"thu":1,"fri":0},{"name":"Techspace Property K\u00f6pi","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Test Company - Berlin","postal":"","time":"13:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Test Company - Berlin Catering","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"The DO - Berlin","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":0,"fri":0},{"name":"The DO school.org","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":0,"fri":0},{"name":"Thermondo - Lunch n Learn","postal":"","time":"11:15","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"TIB Molbiol Syntheselabor","postal":"12103","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"TIB Molbiol Syntheselabor - Roche","postal":"12103","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Tillhub GmbH","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Toasty - G Esports (Ella-Barowsky)","postal":"10829","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"TOWER PRODUCTIONS catering","postal":"","time":"13:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Trading 212 -  Berlin","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Transparency","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"trawa - Future Energy Services GmbH","postal":"10115","time":"12:15","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"TUI Deutschland - tui.com","postal":"10117","time":"12:30","mon":0,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"TUI Deutschland - tui.de","postal":"10117","time":"12:30","mon":0,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"UFA Full","postal":"","time":"17:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"UFA HQ","postal":"","time":"17:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Unzer GmbH - Berlin","postal":"10963","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Usama El-Tounsy Rechtsanwalt","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Vegas Rouge","postal":"","time":"13:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Viessmann Climate Solutions","postal":"10117","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Vivid Money","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Waqas - Delivery Hero SE","postal":"10117","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Wed - Upvest GmbH","postal":"10405","time":"11:30","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Wein & Vinos","postal":"","time":"11:30","mon":1,"tue":0,"wed":0,"thu":0,"fri":0},{"name":"White & Case LLP","postal":"","time":"11:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Wohnungsbaugenossenschaft DPF eG","postal":"10369","time":"10:45","mon":0,"tue":0,"wed":0,"thu":1,"fri":0},{"name":"Wunderflats","postal":"","time":"11:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"XbyX","postal":"","time":"12:00","mon":1,"tue":1,"wed":1,"thu":1,"fri":1},{"name":"Zattoo","postal":"","time":"11:00","mon":0,"tue":0,"wed":1,"thu":0,"fri":0},{"name":"Zendesk GmbH","postal":"10999","time":"11:30","mon":0,"tue":1,"wed":1,"thu":1,"fri":0},{"name":"Zenjob SE","postal":"10405","time":"12:30","mon":1,"tue":1,"wed":1,"thu":1,"fri":1}];
+let SEL = new Set();
+let DAY = 'wed';
+let DRIVERS = [{name:'Driver 1',stops:[],visible:true,cap:0},{name:'Driver 2',stops:[],visible:true,cap:0},{name:'Driver 3',stops:[],visible:true,cap:0}];
+let mapObj = null, mapLayers = [];
+let editIdx = null; // for company modal
+let addStopDi = null;
+let dragSrc = null; // {di, si}
+
+// ══════════════════════════════════════════════════════
+//  UTILITIES
+// ══════════════════════════════════════════════════════
+const area = p => AREA[p]||'';
+const dayList = () => DB.filter(c=>c[DAY]===1);
+function addHalf(t){if(!t)return'';const[h,m]=t.split(':').map(Number);const n=h*60+m+30;return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function esc(s){return(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;')}
+function today(){return new Date().toISOString().slice(0,10)}
+function fmtDays(c){return['mon','tue','wed','thu','fri'].filter(d=>c[d]).map(d=>d[0].toUpperCase()+d[1]).join(' ')}
+function updateBadges(){
+  document.getElementById('badge-sel').textContent=SEL.size;
+  document.getElementById('badge-route').textContent=DRIVERS.reduce((s,d)=>s+d.stops.length,0);
+}
+
+// ══════════════════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════════════════
+function T(t){
+  ['setup','select','route','map','db','import','live'].forEach(id=>{
+    document.getElementById('tab-'+id).classList.toggle('hidden',id!==t);
+    document.getElementById('nav-'+id).classList.toggle('active',id===t);
+  });
+  document.getElementById('sel-footer').classList.toggle('hidden',t!=='select');
+  const titles={setup:'Setup',select:'Select Companies',route:'Driver Routes',map:'Route Map',db:'Company Database',import:'Import',live:'Live Orders'};
+  document.getElementById('tb-title').textContent=titles[t];
+  if(t==='select'){renderCo();renderSelStats();}
+  if(t==='route'){renderRouteStats();renderPanels();}
+  if(t==='map'){initMap();}
+  if(t==='db'){renderDB();}
+  if(t==='live'){document.getElementById('live-date').value=today();}
+}
+
+// ══════════════════════════════════════════════════════
+//  DAY
+// ══════════════════════════════════════════════════════
+function setDay(d){
+  DAY=d;
+  ['mon','tue','wed','thu','fri'].forEach(x=>document.getElementById('dp-'+x).classList.toggle('active',x===d));
+  SEL.clear();DRIVERS.forEach(dr=>dr.stops=[]);
+  updateBadges();
+}
+
+// ══════════════════════════════════════════════════════
+//  DRIVERS SETUP
+// ══════════════════════════════════════════════════════
+function renderDrvSetup(){
+  document.getElementById('drv-name-setup').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px">`+
+    DRIVERS.map((d,i)=>`<div style="display:flex;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--brd);border-radius:var(--r);padding:7px 10px">
+      <div style="width:10px;height:10px;border-radius:50%;background:${COLORS[i]};flex-shrink:0"></div>
+      <input style="flex:1;border:none;background:transparent;font-size:13px;font-weight:600;outline:none;color:var(--txt)" value="${esc(d.name)}" onchange="DRIVERS[${i}].name=this.value;renderLegend();renderPanels()">
+    </div>`).join('')+`</div>`;
+  renderLegend();
+}
+function renderLegend(){
+  document.getElementById('driver-legend').innerHTML=`<div class="dleg-t">Drivers</div>`+
+    DRIVERS.map((d,i)=>`<div class="dchip" onclick="T('route')"><div class="ddot" style="background:${COLORS[i]}"></div>${d.name}<span class="dchip-stops">${d.stops.length}</span></div>`).join('');
+}
+function changeDC(delta){setDC(Math.max(1,Math.min(10,(+document.getElementById('dc-val').value||3)+delta)))}
+function setDC(v){
+  v=Math.max(1,Math.min(10,v||1));
+  document.getElementById('dc-val').value=v;
+  while(DRIVERS.length<v)DRIVERS.push({name:'Driver '+(DRIVERS.length+1),stops:[],visible:true,cap:0});
+  DRIVERS=DRIVERS.slice(0,v);
+  renderDrvSetup();
+}
+function addDriver(){
+  DRIVERS.push({name:'Driver '+(DRIVERS.length+1),stops:[],visible:true,cap:0});
+  document.getElementById('dc-val').value=DRIVERS.length;
+  renderDrvSetup();renderPanels();renderLegend();renderRouteStats();
+}
+
+// ══════════════════════════════════════════════════════
+//  SELECT COMPANIES
+// ══════════════════════════════════════════════════════
+function renderSelStats(){
+  const all=dayList();
+  document.getElementById('sel-stats').innerHTML=`
+    <div class="scard"><div class="sv">${all.length}</div><div class="sl">available today</div></div>
+    <div class="scard"><div class="sv">${SEL.size}</div><div class="sl">selected</div></div>
+    <div class="scard"><div class="sv">${DRIVERS.length}</div><div class="sl">drivers</div></div>
+    <div class="scard"><div class="sv">${SEL.size>0?Math.ceil(SEL.size/DRIVERS.length):'—'}</div><div class="sl">avg / driver</div></div>`;
+  document.getElementById('sel-cnt').textContent=SEL.size;
+  document.getElementById('badge-sel').textContent=SEL.size;
+}
+function renderCo(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  const tf=document.getElementById('tf').value;
+  const pf=document.getElementById('pf').value;
+  let list=dayList().filter(c=>{
+    if(q&&!c.name.toLowerCase().includes(q)&&!c.postal.includes(q))return false;
+    if(tf){if(tf==='13:00'?c.time<'13:00':c.time!==tf)return false;}
+    if(pf){if(pf==='no'?c.postal:!c.postal.startsWith(pf))return false;}
+    return true;
+  });
+  list.sort((a,b)=>a.time.localeCompare(b.time)||a.postal.localeCompare(b.postal));
+  const el=document.getElementById('co-list');
+  if(!list.length){el.innerHTML=`<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--txt3)">No companies match</div>`;return;}
+  el.innerHTML=list.map(c=>`
+    <div class="ccard${SEL.has(c.name)?' sel':''}" onclick="toggleSel('${esc(c.name)}')">
+      <div style="flex:1;min-width:0">
+        <div class="cn">${c.name}</div>
+        <div class="cm">${area(c.postal)||'No area'}${c.postal?' · '+c.postal:''}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0">
+        <span class="tpill">${c.time}</span>
+        <span class="wpill">→ ${addHalf(c.time)}</span>
+        ${c.postal?`<span class="ppill">${c.postal}</span>`:''}
+      </div>
+    </div>`).join('');
+  renderSelStats();
+}
+function toggleSel(n){SEL.has(n)?SEL.delete(n):SEL.add(n);renderCo();}
+function selAll(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  const tf=document.getElementById('tf').value;
+  const pf=document.getElementById('pf').value;
+  dayList().filter(c=>{
+    if(q&&!c.name.toLowerCase().includes(q))return false;
+    if(tf){if(tf==='13:00'?c.time<'13:00':c.time!==tf)return false;}
+    if(pf){if(pf==='no'?c.postal:!c.postal.startsWith(pf))return false;}
+    return true;
+  }).forEach(c=>SEL.add(c.name));
+  renderCo();
+}
+function clearSel(){SEL.clear();renderCo();}
+function gotoRoute(){autoAssign();T('route');}
+
+// ══════════════════════════════════════════════════════
+//  AUTO ASSIGN
+// ══════════════════════════════════════════════════════
+function autoAssign(){
+  const list=DB.filter(c=>SEL.has(c.name)&&c[DAY]===1);
+  list.sort((a,b)=>a.time.localeCompare(b.time)||a.postal.localeCompare(b.postal));
+  const groups={};
+  list.forEach(c=>{const k=c.postal?c.postal.slice(0,3):'zzz';(groups[k]||(groups[k]=[])).push(c);});
+  DRIVERS.forEach(d=>d.stops=[]);
+
+  // capacity-aware round-robin: skip drivers that are full (cap>0 && at cap)
+  const hasRoom = di => { const cap=DRIVERS[di].cap||0; return cap===0 || DRIVERS[di].stops.length<cap; };
+  const nextOpenDriver = start => {
+    for(let k=0;k<DRIVERS.length;k++){ const di=(start+k)%DRIVERS.length; if(hasRoom(di)) return di; }
+    return -1; // all full
+  };
+
+  let di=0, overflow=[];
+  Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([,stops])=>{
+    stops.sort((a,b)=>a.time.localeCompare(b.time));
+    stops.forEach(s=>{
+      const target=nextOpenDriver(di%DRIVERS.length);
+      if(target<0){ overflow.push({...s}); }          // every driver full
+      else { DRIVERS[target].stops.push({...s}); di=target+1; }
+    });
+  });
+
+  DRIVERS.forEach(d=>d.stops.sort((a,b)=>a.time.localeCompare(b.time)));
+  updateBadges();renderPanels();renderRouteStats();renderLegend();
+
+  if(overflow.length){
+    alert(overflow.length+' stop'+(overflow.length>1?'s':'')+' could not be assigned — all drivers are at capacity.\n\nRaise a driver\'s limit or add a driver, then re-optimize.\n\nUnassigned: '+overflow.map(s=>s.name).slice(0,8).join(', ')+(overflow.length>8?'…':''));
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  ROUTE PANELS
+// ══════════════════════════════════════════════════════
+function renderRouteStats(){
+  const total=DRIVERS.reduce((s,d)=>s+d.stops.length,0);
+  const counts=DRIVERS.map(d=>d.stops.length);
+  const overCount=DRIVERS.filter(d=>d.cap>0 && d.stops.length>d.cap).length;
+  document.getElementById('route-stats').innerHTML=`
+    <div class="scard"><div class="sv">${total}</div><div class="sl">total stops</div></div>
+    <div class="scard"><div class="sv">${DRIVERS.length}</div><div class="sl">drivers</div></div>
+    <div class="scard"><div class="sv">${counts.length?Math.max(...counts):'—'}</div><div class="sl">max stops</div></div>
+    ${overCount
+      ? `<div class="scard" style="border-color:var(--red-brd);background:var(--red-bg)"><div class="sv" style="color:var(--red)">${overCount}</div><div class="sl">over capacity</div></div>`
+      : `<div class="scard"><div class="sv">${counts.filter(n=>n>0).length?Math.min(...counts.filter(n=>n>0)):'—'}</div><div class="sl">min stops</div></div>`}`;
+}
+
+function renderPanels(){
+  document.getElementById('drv-panels').innerHTML=DRIVERS.map((d,di)=>`
+    <div class="drv-panel${d.cap>0 && d.stops.length>d.cap ? ' over-cap' : ''}" id="dp-${di}">
+      <div class="drv-hdr" style="background:${CLR_BG[di%CLR_BG.length]}">
+        <div class="drv-bar" style="background:${COLORS[di%COLORS.length]}"></div>
+        <button class="postal-toggle" onclick="togglePostals(${di})" title="Show postal codes covered" style="border-color:${COLORS[di%COLORS.length]};color:${COLORS[di%COLORS.length]}">
+          <i class="ti ti-map-pin"></i>
+          <span class="postal-count">${[...new Set(d.stops.map(s=>s.postal).filter(Boolean))].length}</span>
+        </button>
+        <div style="flex:1;min-width:0">
+          <input class="drv-name-inp" value="${esc(d.name)}" onchange="DRIVERS[${di}].name=this.value;renderLegend()" style="color:${COLORS[di%COLORS.length]}">
+          <div style="font-size:10px;color:var(--txt3);margin-top:1px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="${d.cap>0 && d.stops.length>d.cap ? 'cap-over' : ''}">
+              <strong>${d.stops.length}</strong>${d.cap>0?` / ${d.cap}`:''} stop${d.stops.length!==1?'s':''}
+              ${d.cap>0 && d.stops.length>d.cap ? ' <i class="ti ti-alert-triangle" style="font-size:11px"></i> over limit' : ''}
+              ${d.cap>0 && d.stops.length===d.cap ? ' <span style="color:var(--amb);font-weight:600">full</span>' : ''}
+            </span>
+            ${d.stops.length?`<span>· ${d.stops[0].time} → ${d.stops[d.stops.length-1].time}</span>`:''}
+            <span class="cap-set" title="Max stops for this driver (0 = no limit)">
+              <i class="ti ti-adjustments-alt" style="font-size:11px"></i>
+              max <input type="number" min="0" value="${d.cap||0}" onchange="setDriverCap(${di}, this.value)"
+                style="width:42px;font-size:10px;padding:1px 4px;border:1px solid var(--brd2);border-radius:4px;background:var(--surf);color:var(--txt)">
+            </span>
+          </div>
+        </div>
+        <div class="drv-actions">
+          <button class="btn btn-sm" onclick="openAddStop(${di})" title="Add stop manually"><i class="ti ti-circle-plus"></i> Add stop</button>
+          <button class="btn btn-sm" style="color:var(--acc)" onclick="sortDriver(${di})" title="Sort by time"><i class="ti ti-clock-hour-4"></i></button>
+          <button class="btn btn-sm" onclick="printRoutes(${di})" title="Print this driver's sheet"><i class="ti ti-printer"></i></button>
+          <button class="btn btn-sm btn-d" onclick="removeDriver(${di})" title="Remove driver"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>
+      <div class="postal-panel hidden" id="postal-panel-${di}">
+        ${(()=>{
+          const map={};
+          d.stops.forEach(s=>{ if(s.postal){ (map[s.postal]||(map[s.postal]=new Set())); if(area(s.postal)) map[s.postal].add(area(s.postal)); } });
+          const codes=Object.keys(map).sort();
+          const noPostal=d.stops.filter(s=>!s.postal).length;
+          if(!codes.length && !noPostal) return '<span style="font-size:11px;color:var(--txt3)">No stops yet</span>';
+          return `<div class="postal-panel-title">Postal codes covered (${codes.length})</div>
+            <div class="postal-chips">
+              ${codes.map(c=>{
+                const ar=[...map[c]][0]||'';
+                const cnt=d.stops.filter(s=>s.postal===c).length;
+                return `<span class="postal-chip" style="border-color:${COLORS[di%COLORS.length]}33">
+                  <strong style="color:${COLORS[di%COLORS.length]}">${c}</strong>${ar?' · '+ar:''}<span class="postal-chip-cnt">${cnt}</span>
+                </span>`;
+              }).join('')}
+              ${noPostal?`<span class="postal-chip" style="border-color:var(--amb-brd);background:var(--amb-bg)"><strong style="color:var(--amb)">No postal</strong><span class="postal-chip-cnt">${noPostal}</span></span>`:''}
+            </div>`;
+        })()}
+      </div>
+      ${d.stops.length?`<div class="drv-body">
+        ${d.stops.map((s,si)=>`
+        <div class="stop-row" id="sr-${di}-${si}" draggable="true"
+          ondragstart="dStart(event,${di},${si})"
+          ondragover="dOver(event,${di},${si})"
+          ondragleave="dLeave(event)"
+          ondrop="dDrop(event,${di},${si})">
+          <div class="snum" style="background:${CLR_BG[di%CLR_BG.length]};color:${COLORS[di%COLORS.length]}">${si+1}</div>
+          <div class="sinfo">
+            <div class="sname">${s.name}</div>
+            <div class="sdet">${s.postal?s.postal+' · '+(area(s.postal)||'—'):area(s.postal)||'No postal'}</div>
+          </div>
+          <div class="stime-col">
+            <span class="stime">${s.time}</span>
+            <span class="swindow">→ ${addHalf(s.time)}</span>
+          </div>
+          <select class="smove" onchange="moveStop(${di},${si},+this.value)" title="Move to driver">
+            ${DRIVERS.map((dd,ddi)=>`<option value="${ddi}"${ddi===di?' selected':''}>${dd.name.slice(0,12)}</option>`).join('')}
+          </select>
+          <button class="rbtn" onclick="rmStop(${di},${si})"><i class="ti ti-x" style="font-size:11px"></i></button>
+        </div>`).join('')}
+      </div>`:`<div class="drv-empty"><i class="ti ti-inbox" style="font-size:20px;display:block;margin-bottom:5px"></i>No stops — click "Add stop" or go to Select</div>`}
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════════
+//  MANUAL STOP ADD
+// ══════════════════════════════════════════════════════
+function openAddStop(di){
+  addStopDi=di;
+  document.getElementById('add-stop-drv-name').textContent=DRIVERS[di].name;
+  document.getElementById('add-stop-q').value='';
+  renderAddStopList();
+  document.getElementById('add-stop-modal').classList.remove('hidden');
+  document.getElementById('add-stop-q').focus();
+}
+function closeAddStop(){document.getElementById('add-stop-modal').classList.add('hidden');addStopDi=null;}
+function renderAddStopList(){
+  const q=(document.getElementById('add-stop-q').value||'').toLowerCase();
+  const inRoute=new Set(DRIVERS[addStopDi].stops.map(s=>s.name));
+  let list=DB.filter(c=>!q||c.name.toLowerCase().includes(q)||c.postal.includes(q));
+  list=list.slice(0,60);
+  const el=document.getElementById('add-stop-list');
+  el.innerHTML=list.map(c=>{
+    const already=inRoute.has(c.name);
+    return`<div style="display:flex;align-items:center;gap:9px;padding:8px 12px;border-bottom:1px solid var(--brd);cursor:${already?'default':'pointer'};background:${already?'var(--surf2)':'var(--surf)'}" ${already?'':` onclick="addStopManual('${esc(c.name)}')" onmouseover="if(!${already})this.style.background='var(--surf2)'" onmouseout="this.style.background='${already?'var(--surf2)':'var(--surf)'}'"`}>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12px;font-weight:600;color:var(--txt)">${c.name}</div>
+        <div style="font-size:10px;color:var(--txt3)">${c.postal||'—'} · ${area(c.postal)||'No area'}</div>
+      </div>
+      <span class="tpill" style="flex-shrink:0">${c.time}</span>
+      ${already?'<span class="tag tag-ok" style="flex-shrink:0">added</span>':'<button class="btn btn-p btn-xs" style="flex-shrink:0"><i class="ti ti-plus"></i></button>'}
+    </div>`;
+  }).join('');
+}
+function addStopManual(name){
+  const c=DB.find(x=>x.name===name);
+  if(!c||addStopDi===null)return;
+  if(wouldExceedCap(addStopDi)){
+    if(!confirm(DRIVERS[addStopDi].name+' is at its limit ('+DRIVERS[addStopDi].cap+' stops). Add anyway?')) return;
+  }
+  DRIVERS[addStopDi].stops.push({...c});
+  SEL.add(name);
+  updateBadges();renderPanels();renderLegend();renderRouteStats();
+  renderAddStopList();
+}
+
+// ══════════════════════════════════════════════════════
+//  DRAG & DROP REORDER
+// ══════════════════════════════════════════════════════
+function dStart(e,di,si){dragSrc={di,si};e.currentTarget.classList.add('dragging');e.dataTransfer.effectAllowed='move';}
+function dOver(e,di,si){e.preventDefault();e.stopPropagation();document.querySelectorAll('.stop-row').forEach(r=>r.classList.remove('drag-over'));if(!(dragSrc&&dragSrc.di===di&&dragSrc.si===si))e.currentTarget.classList.add('drag-over');e.dataTransfer.dropEffect='move';}
+function dLeave(e){e.currentTarget.classList.remove('drag-over');}
+function dDrop(e,toDi,toSi){
+  e.preventDefault();e.stopPropagation();
+  document.querySelectorAll('.stop-row,.stop-row').forEach(r=>{r.classList.remove('dragging','drag-over');});
+  if(!dragSrc)return;
+  const{di:fromDi,si:fromSi}=dragSrc;dragSrc=null;
+  if(fromDi===toDi&&fromSi===toSi)return;
+  const s=DRIVERS[fromDi].stops.splice(fromSi,1)[0];
+  if(fromDi===toDi){const idx=toSi>fromSi?toSi-1:toSi;DRIVERS[toDi].stops.splice(idx,0,s);}
+  else{DRIVERS[toDi].stops.splice(toSi,0,s);}
+  updateBadges();renderPanels();renderLegend();renderRouteStats();
+}
+
+// ══════════════════════════════════════════════════════
+//  STOP & DRIVER OPERATIONS
+// ══════════════════════════════════════════════════════
+function rmStop(di,si){
+  SEL.delete(DRIVERS[di].stops[si].name);
+  DRIVERS[di].stops.splice(si,1);
+  updateBadges();renderPanels();renderRouteStats();renderLegend();
+}
+function moveStop(fromDi,fromSi,toDi){
+  if(fromDi===toDi)return;
+  if(wouldExceedCap(toDi)){
+    if(!confirm(DRIVERS[toDi].name+' is at its limit ('+DRIVERS[toDi].cap+' stops). Move anyway?')){
+      renderPanels(); return; // reset the dropdown
+    }
+  }
+  const s=DRIVERS[fromDi].stops.splice(fromSi,1)[0];
+  DRIVERS[toDi].stops.push(s);
+  DRIVERS[toDi].stops.sort((a,b)=>a.time.localeCompare(b.time));
+  renderPanels();renderRouteStats();renderLegend();updateBadges();
+}
+function sortDriver(di){
+  DRIVERS[di].stops.sort((a,b)=>a.time.localeCompare(b.time));
+  renderPanels();
+}
+
+// ── CAPACITY ──
+function setDriverCap(di, val){
+  let n=parseInt(val,10);
+  if(isNaN(n)||n<0) n=0;
+  DRIVERS[di].cap=n;
+  saveState&&saveState();
+  renderPanels();renderRouteStats();
+}
+// returns true if adding one more stop would exceed cap (cap>0)
+function wouldExceedCap(di){
+  const cap=DRIVERS[di].cap||0;
+  return cap>0 && DRIVERS[di].stops.length>=cap;
+}
+function removeDriver(di){
+  if(DRIVERS.length<=1){alert('Need at least 1 driver');return;}
+  if(!confirm('Remove driver "'+DRIVERS[di].name+'"? Stops will be lost.'))return;
+  DRIVERS[di].stops.forEach(s=>SEL.delete(s.name));
+  DRIVERS.splice(di,1);
+  document.getElementById('dc-val').value=DRIVERS.length;
+  updateBadges();renderPanels();renderRouteStats();renderLegend();renderDrvSetup();
+}
+
+// ══════════════════════════════════════════════════════
+//  EXPORT EXCEL
+// ══════════════════════════════════════════════════════
+function routeDateStr(){
+  const el=document.getElementById('route-date');
+  return (el && el.value) ? el.value : today();
+}
+
+// Export in COLUMN-PER-DRIVER layout (matches the dispatcher sheet):
+// Row 1 = driver names (header), rows below = each driver's stops stacked downward.
+function exportXL(){
+  const wb=XLSX.utils.book_new();
+
+  // Build the main "Routes" sheet: one column per driver
+  const header = DRIVERS.map(d=>d.name||'Driver');
+  const maxStops = Math.max(0,...DRIVERS.map(d=>d.stops.length));
+  const aoa=[header];
+  for(let r=0;r<maxStops;r++){
+    const row=DRIVERS.map(d=>{
+      const s=d.stops[r];
+      if(!s) return '';
+      // company name only in the cell (like the screenshot); time appended if present
+      return s.name + (s.time?(' · '+s.time):'');
+    });
+    aoa.push(row);
+  }
+  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols']=DRIVERS.map(()=>({wch:26}));
+  // Bold + colored header row
+  const palette=['FFF200','92D050','92D050','92D050','00B0F0','F4B6E2','00B0F0','FFC000','C8A2C8','9DC3E6'];
+  for(let c=0;c<header.length;c++){
+    const cell=XLSX.utils.encode_cell({r:0,c});
+    if(ws[cell]) ws[cell].s={
+      font:{bold:true},
+      alignment:{horizontal:'center'},
+      fill:{fgColor:{rgb:palette[c%palette.length]}}
+    };
+  }
+  XLSX.utils.book_append_sheet(wb,ws,'Routes');
+
+  // Add a detailed sheet too (one row per stop, all attributes) for re-import fidelity
+  const det=[['Driver','Order','Company','Postal','District','Time','WindowEnd','Notes']];
+  DRIVERS.forEach(d=>{
+    d.stops.forEach((s,si)=>{
+      det.push([d.name,si+1,s.name,s.postal||'',area(s.postal)||'',s.time||'',addHalf(s.time),s.notes||'']);
+    });
+  });
+  const wsDet=XLSX.utils.aoa_to_sheet(det);
+  wsDet['!cols']=[{wch:16},{wch:6},{wch:40},{wch:8},{wch:16},{wch:8},{wch:10},{wch:24}];
+  for(let c=0;c<8;c++){const cell=XLSX.utils.encode_cell({r:0,c});if(wsDet[cell])wsDet[cell].s={font:{bold:true}};}
+  XLSX.utils.book_append_sheet(wb,wsDet,'Details');
+
+  XLSX.writeFile(wb,'Route_'+routeDateStr()+'.xlsx');
+}
+
+// ══════════════════════════════════════════════════════
+//  POSTAL CODES COVERED (per driver, collapsible)
+// ══════════════════════════════════════════════════════
+function togglePostals(di){
+  const el=document.getElementById('postal-panel-'+di);
+  if(el) el.classList.toggle('hidden');
+}
+
+// ══════════════════════════════════════════════════════
+//  PRINT DRIVER SHEETS  (printRoutes('all') or printRoutes(driverIndex))
+// ══════════════════════════════════════════════════════
+function printRoutes(which){
+  const list = (which==='all') ? DRIVERS.map((d,i)=>i) : [which];
+  const drivers = list.map(i=>({d:DRIVERS[i],i})).filter(x=>x.d);
+  if(!drivers.length || drivers.every(x=>x.d.stops.length===0)){
+    alert('No stops to print. Assign companies to drivers first.');
+    return;
+  }
+  const dateStr = routeDateStr();
+  const dayName = (()=>{ try{ return new Date(dateStr).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }catch(e){ return dateStr; } })();
+
+  const sheets = drivers.map(({d,i})=>{
+    const color = COLORS[i%COLORS.length];
+    const total = d.stops.length;
+    const first = total ? d.stops[0].time : '—';
+    const last  = total ? d.stops[total-1].time : '—';
+    const areas = [...new Set(d.stops.map(s=>area(s.postal)).filter(Boolean))].join(', ');
+    const rows = d.stops.map((s,si)=>`
+      <tr>
+        <td class="num"><span class="numdot" style="background:${color}">${si+1}</span></td>
+        <td class="done"><span class="box"></span></td>
+        <td class="co">
+          <div class="coname">${esc(s.name)}</div>
+          <div class="coaddr">${s.addr?esc(s.addr)+(s.postal?', '+s.postal:''):(s.postal?s.postal+' '+(area(s.postal)||''):'—')}</div>
+          ${s.notes?`<div class="conote">📝 ${esc(s.notes)}</div>`:''}
+        </td>
+        <td class="time">
+          <div class="t1">${s.time||'—'}</div>
+          <div class="t2">→ ${addHalf(s.time)}</div>
+        </td>
+      </tr>`).join('');
+
+    return `
+      <section class="sheet">
+        <div class="head" style="border-color:${color}">
+          <div>
+            <div class="dname" style="color:${color}">${esc(d.name)}</div>
+            <div class="dmeta">${dayName}</div>
+          </div>
+          <div class="dstats">
+            <div><strong>${total}</strong> stops</div>
+            <div>${first} – ${last}</div>
+          </div>
+        </div>
+        ${areas?`<div class="areas">Areas: ${areas}</div>`:''}
+        <table class="route">
+          <thead>
+            <tr>
+              <th class="num">#</th><th class="done">✓</th>
+              <th class="co">Company &amp; address</th><th class="time">Delivery window</th>
+            </tr>
+          </thead>
+          <tbody>${rows||'<tr><td colspan="4" style="text-align:center;padding:20px;color:#999">No stops</td></tr>'}</tbody>
+        </table>
+        <div class="foot">Bella &amp; Bona · Route sheet · ${dateStr} · printed ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</div>
+      </section>`;
+  }).join('');
+
+  const css = `
+    @page { size: A4; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system,'Segoe UI',Helvetica,Arial,sans-serif; color:#1a1a18; margin:0; }
+    .sheet { page-break-after: always; }
+    .sheet:last-child { page-break-after: auto; }
+    .head { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:3px solid #1a56db; padding-bottom:8px; margin-bottom:6px; }
+    .dname { font-size:26px; font-weight:800; line-height:1; }
+    .dmeta { font-size:13px; color:#666; margin-top:4px; }
+    .dstats { text-align:right; font-size:13px; color:#444; }
+    .dstats strong { font-size:18px; }
+    .areas { font-size:11px; color:#666; margin-bottom:10px; }
+    table.route { width:100%; border-collapse:collapse; }
+    table.route th { text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:.5px; color:#999; border-bottom:2px solid #ddd; padding:6px 8px; }
+    table.route td { border-bottom:1px solid #e5e5e5; padding:9px 8px; vertical-align:middle; }
+    th.num, td.num { width:34px; text-align:center; }
+    th.done, td.done { width:30px; text-align:center; }
+    th.time, td.time { width:120px; text-align:right; }
+    .numdot { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%; color:#fff; font-weight:800; font-size:13px; }
+    .box { display:inline-block; width:18px; height:18px; border:2px solid #999; border-radius:4px; }
+    .coname { font-size:15px; font-weight:700; line-height:1.2; }
+    .coaddr { font-size:12px; color:#555; margin-top:2px; }
+    .conote { font-size:11px; color:#b45309; margin-top:2px; }
+    .t1 { font-size:16px; font-weight:800; color:#1a56db; }
+    .t2 { font-size:11px; color:#888; }
+    .foot { margin-top:12px; font-size:10px; color:#aaa; text-align:center; }
+  `;
+
+  const w = window.open('', '_blank');
+  if(!w){ alert('Please allow pop-ups to print.'); return; }
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Route sheets ${dateStr}</title><style>${css}</style></head><body>${sheets}</body></html>`);
+  w.document.close();
+  // give the browser a moment to render before invoking print
+  setTimeout(()=>{ w.focus(); w.print(); }, 350);
+}
+
+
+//  B) Column-per-driver sheet (row1 = driver names, cells = "Company · HH:MM")
+function importRouteXL(ev){
+  const file=ev.target.files[0];
+  if(!file) return;
+  const r=new FileReader();
+  r.onload=function(e){
+    try{
+      const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+      let imported=false;
+
+      // ── Try the Details sheet first (most reliable) ──
+      const detName=wb.SheetNames.find(n=>n.toLowerCase()==='details');
+      if(detName){
+        const rows=XLSX.utils.sheet_to_json(wb.Sheets[detName],{header:1});
+        const hdr=(rows[0]||[]).map(x=>(x||'').toString().toLowerCase());
+        const di=hdr.indexOf('driver'), ci=hdr.indexOf('company'),
+              pi=hdr.indexOf('postal'), ti=hdr.indexOf('time'),
+              ni=hdr.indexOf('notes');
+        if(di>=0 && ci>=0){
+          const byDriver={};
+          const order=[];
+          rows.slice(1).forEach(row=>{
+            const dn=(row[di]||'').toString().trim();
+            const cn=(row[ci]||'').toString().trim();
+            if(!dn||!cn) return;
+            if(!byDriver[dn]){byDriver[dn]=[];order.push(dn);}
+            byDriver[dn].push({
+              name:cn,
+              postal:(pi>=0?(row[pi]||''):'').toString().trim(),
+              time:(ti>=0?(row[ti]||''):'').toString().trim()||'12:00',
+              notes:(ni>=0?(row[ni]||''):'').toString().trim()
+            });
+          });
+          DRIVERS=order.map(dn=>({name:dn,stops:byDriver[dn],visible:true}));
+          imported=true;
+        }
+      }
+
+      // ── Fallback: column-per-driver "Routes" sheet ──
+      if(!imported){
+        const shName=wb.SheetNames.find(n=>n.toLowerCase()==='routes')||wb.SheetNames[0];
+        const rows=XLSX.utils.sheet_to_json(wb.Sheets[shName],{header:1});
+        if(rows.length){
+          const header=(rows[0]||[]).map(x=>(x||'').toString().trim());
+          const newDrivers=header.map(h=>({name:h||'Driver',stops:[],visible:true}));
+          rows.slice(1).forEach(row=>{
+            header.forEach((h,c)=>{
+              const cell=(row[c]||'').toString().trim();
+              if(!cell) return;
+              // split "Company · HH:MM"
+              let name=cell, tm='12:00';
+              const m=cell.split('·');
+              if(m.length>1){ name=m[0].trim(); tm=m[1].trim()||'12:00'; }
+              // try to enrich postal from DB by name
+              const dbHit=DB.find(x=>x.name.toLowerCase()===name.toLowerCase())
+                       || DB.find(x=>x.name.toLowerCase().includes(name.toLowerCase().slice(0,10)));
+              newDrivers[c].stops.push({
+                name, time:tm,
+                postal:dbHit?dbHit.postal:'',
+                notes:''
+              });
+            });
+          });
+          DRIVERS=newDrivers.filter(d=>d.name);
+          imported=true;
+        }
+      }
+
+      if(imported){
+        // rebuild selection from imported stops
+        SEL=new Set();
+        DRIVERS.forEach(d=>d.stops.forEach(s=>SEL.add(s.name)));
+        document.getElementById('dc-val').value=DRIVERS.length;
+        updateBadges();renderPanels();renderRouteStats();renderLegend();renderDrvSetup();
+        saveState();
+        alert('✓ Imported '+DRIVERS.length+' drivers with '+
+              DRIVERS.reduce((s,d)=>s+d.stops.length,0)+' total stops.');
+      }else{
+        alert('Could not read this file. Make sure it was exported from this app.');
+      }
+    }catch(err){
+      alert('Import failed: '+err.message);
+    }
+    ev.target.value='';
+  };
+  r.readAsArrayBuffer(file);
+}
+
+// ══════════════════════════════════════════════════════
+//  MAP STUBS (real implementation below after nav popup)
+// ══════════════════════════════════════════════════════
+function initMap(){
+  const el=document.getElementById('leafmap');
+  if(!mapObj){
+    mapObj=L.map(el).setView([52.52,13.40],11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(mapObj);
+  }
+  setTimeout(()=>{mapObj.invalidateSize();refreshMap();},80);
+}
+function fitMap(){
+  if(MAP_VIEW==='all' && clusterLayer){
+    try{ const b=clusterLayer.getBounds(); if(b.isValid()){ mapObj.fitBounds(b,{padding:[40,220]}); return; } }catch(e){}
+  }
+  if(!mapLayers.length)return;
+  const pts=mapLayers.filter(l=>l.getLatLng).map(l=>l.getLatLng()).filter(Boolean);
+  if(pts.length)mapObj.fitBounds(L.latLngBounds(pts),{padding:[40,220]});
+}
+function renderMapToggles(){
+  document.getElementById('map-toggles').innerHTML=DRIVERS.map((d,i)=>`
+    <div class="map-toggle-row" style="display:flex;align-items:center;gap:7px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--brd)">
+      <label style="display:flex;align-items:center;gap:7px;cursor:pointer;flex:1">
+        <input type="checkbox" ${d.visible!==false?'checked':''} onchange="toggleMapDrv(${i},this.checked)">
+        <div class="map-color-swatch" style="background:${COLORS[i%COLORS.length]}"></div>
+        <span style="font-size:12px;font-weight:600">${d.name}</span>
+      </label>
+      <span class="map-stop-count" style="font-size:10px;color:var(--txt3);font-weight:600">${d.stops.length}</span>
+      ${d.stops.length>0?`<div style="display:flex;gap:3px;flex-shrink:0">
+        <button class="btn btn-xs" onclick="navRoute(${i},'gmaps')" title="Google Maps - optimized route" style="padding:3px 6px;background:#4285f4;color:#fff;border:none;font-size:11px;font-weight:600">
+          <i class="ti ti-map"></i> G
+        </button>
+        <button class="btn btn-xs" onclick="navRoute(${i},'waze')" title="Waze - real-time traffic" style="padding:3px 6px;background:#33ccff;color:#fff;border:none;font-size:11px;font-weight:600">
+          <i class="ti ti-navigation"></i> W
+        </button>
+        <button class="btn btn-xs" onclick="navRoute(${i},'apple')" title="Apple Maps" style="padding:3px 6px;background:#000;color:#fff;border:none;font-size:11px;font-weight:600">
+          <i class="ti ti-brand-apple"></i> A
+        </button>
+      </div>`:''}
+    </div>`).join('');
+}
+function toggleMapDrv(i,v){DRIVERS[i].visible=v;refreshMap();}
+let ROUTE_MODE='road'; // 'road' | 'straight'
+function setRouteMode(m){ROUTE_MODE=m;refreshMap();}
+
+let MAP_VIEW='routes'; // 'routes' | 'all'
+let clusterLayer=null;  // L.markerClusterGroup for all-companies view
+let companyMarkers={};  // name -> {marker, ll} for map search
+
+function setMapView(v){
+  MAP_VIEW=v;
+  // toggle which control sections show
+  const isAll = (v==='all');
+  document.getElementById('all-co-filter').classList.toggle('hidden', !isAll);
+  document.getElementById('routes-controls').classList.toggle('hidden', isAll);
+  // route-line mode controls only relevant in routes view
+  const rl=document.getElementById('route-loading'); if(rl) rl.classList.add('hidden');
+  refreshMap();
+}
+
+// ══════════════════════════════════════════════════════
+//  MAP SEARCH  (find a company → zoom + open its pin)
+// ══════════════════════════════════════════════════════
+let pendingSearchTarget = null; // company name to open once markers are rendered
+
+function searchMapCompany(q){
+  q=(q||'').trim().toLowerCase();
+  const box=document.getElementById('map-search-results');
+  const clearBtn=document.getElementById('map-search-clear');
+  clearBtn.style.display = q ? 'block' : 'none';
+  if(!q){ box.style.display='none'; box.innerHTML=''; return; }
+
+  // search the whole DB so it works regardless of current view
+  const matches = DB.filter(c=>
+    c.name.toLowerCase().includes(q) || (c.postal||'').includes(q)
+  ).filter(c=>coordFor(c)) // only those we can place on the map
+   .slice(0,20);
+
+  if(!matches.length){
+    box.style.display='block';
+    box.innerHTML='<div style="padding:10px 12px;font-size:12px;color:var(--txt3)">No company found on the map</div>';
+    return;
+  }
+
+  box.style.display='block';
+  box.innerHTML = matches.map(c=>{
+    const inSel=SEL.has(c.name);
+    const safe=c.name.replace(/'/g,"\\'").replace(/"/g,'&quot;');
+    return `<div onclick="gotoMapCompany('${safe}')" style="padding:8px 11px;border-bottom:1px solid var(--brd);cursor:pointer;display:flex;align-items:center;gap:8px"
+        onmouseover="this.style.background='var(--surf2)'" onmouseout="this.style.background=''">
+        <span style="width:9px;height:9px;border-radius:50%;flex-shrink:0;background:${inSel?'#0e7444':'#c2410c'}"></span>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.name}</div>
+          <div style="font-size:10px;color:var(--txt3)">${c.postal||'—'} · ${area(c.postal)||'—'}</div>
+        </div>
+        <i class="ti ti-arrow-right" style="font-size:13px;color:var(--txt3);flex-shrink:0"></i>
+      </div>`;
+  }).join('');
+}
+
+function gotoMapCompany(name){
+  // hide dropdown, fill input
+  document.getElementById('map-search-results').style.display='none';
+  document.getElementById('map-search').value=name;
+
+  // ensure we're in "all companies" view so every pin exists
+  if(MAP_VIEW!=='all'){
+    document.querySelector('input[name="mapView"][value="all"]').checked=true;
+    pendingSearchTarget = name;
+    setMapView('all'); // re-renders markers, then opens target (see below)
+    return;
+  }
+  openMapMarker(name);
+}
+
+function openMapMarker(name){
+  const rec=companyMarkers[name];
+  if(!rec){ // not currently shown (maybe filtered out by day) → clear day filter and retry
+    const dayEl=document.getElementById('all-co-day');
+    if(dayEl && dayEl.value){ dayEl.value=''; pendingSearchTarget=name; refreshMap(); }
+    return;
+  }
+  mapObj.setView(rec.ll, 16, {animate:true});
+  // markercluster: zoom to the marker then open its popup
+  setTimeout(()=>{
+    if(clusterLayer && clusterLayer.zoomToShowLayer){
+      clusterLayer.zoomToShowLayer(rec.marker, ()=>{ rec.marker.openPopup(); });
+    } else {
+      rec.marker.openPopup();
+    }
+  }, 300);
+}
+
+function clearMapSearch(){
+  document.getElementById('map-search').value='';
+  document.getElementById('map-search-results').style.display='none';
+  document.getElementById('map-search-clear').style.display='none';
+}
+
+// close the dropdown when clicking elsewhere on the map
+document.addEventListener('click', function(e){
+  const panel=document.getElementById('map-ctrl');
+  const box=document.getElementById('map-search-results');
+  if(box && panel && !panel.contains(e.target)) box.style.display='none';
+});
+
+// Spread companies that share the exact same coordinate so each is clickable
+// even before Leaflet's spiderfy (gives a tidy ring at same-address spots).
+function spreadSameSpot(items){
+  // items: [{ll:[lat,lng], ...}]; group by rounded coordinate
+  const groups={};
+  items.forEach(it=>{
+    const key=it.ll[0].toFixed(4)+','+it.ll[1].toFixed(4);
+    (groups[key]||(groups[key]=[])).push(it);
+  });
+  Object.values(groups).forEach(grp=>{
+    if(grp.length<2) return;
+    const R=0.00045; // ~50m ring radius
+    grp.forEach((it,i)=>{
+      const ang=(2*Math.PI*i)/grp.length;
+      it.ll=[it.ll[0]+R*Math.cos(ang), it.ll[1]+R*Math.sin(ang)];
+    });
+  });
+  return items;
+}
+
+// ══════════════════════════════════════════════════════
+//  COMPANY DB
+// ══════════════════════════════════════════════════════
+function renderDB(){
+  const q=(document.getElementById('db-q').value||'').toLowerCase();
+  const dd=document.getElementById('db-day').value;
+  let list=DB.filter(c=>{
+    if(q&&!c.name.toLowerCase().includes(q)&&!c.postal.includes(q)&&!area(c.postal).toLowerCase().includes(q))return false;
+    if(dd&&!c[dd])return false;
+    return true;
+  });
+  list.sort((a,b)=>a.name.localeCompare(b.name));
+  document.getElementById('db-count').textContent='— '+list.length+' of '+DB.length;
+  document.getElementById('db-tbody').innerHTML=list.map((c)=>{
+    const idx=DB.indexOf(c);
+    return`<tr>
+      <td style="font-weight:600;max-width:300px"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.name}</div></td>
+      <td style="color:var(--txt3)">${c.postal||'—'}</td>
+      <td style="color:var(--txt3)">${area(c.postal)||'—'}</td>
+      <td><span class="tag tag-time">${c.time}</span></td>
+      <td style="color:var(--txt3)">${c.time} – ${addHalf(c.time)}</td>
+      <td style="color:var(--txt3);font-size:11px">${fmtDays(c)}</td>
+      <td><div style="display:flex;gap:4px">
+        <button class="btn btn-sm btn-ghost" onclick="openEdit(${idx})" title="Edit"><i class="ti ti-edit"></i></button>
+        <button class="btn btn-sm btn-d" onclick="delComp(${idx})" title="Delete"><i class="ti ti-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function delComp(idx){
+  if(!confirm('Delete "'+DB[idx].name+'"?'))return;
+  SEL.delete(DB[idx].name);DB.splice(idx,1);renderDB();renderCo();
+}
+
+// ══════════════════════════════════════════════════════
+//  COMPANY MODAL
+// ══════════════════════════════════════════════════════
+function updDCB(d){
+  const chk=document.getElementById('mc-'+d).checked;
+  document.getElementById('dcb-'+d).classList.toggle('checked',chk);
+}
+function openAdd(){
+  editIdx=null;
+  document.getElementById('modal-ttl').textContent='Add Company';
+  document.getElementById('m-name').value='';
+  document.getElementById('m-postal').value='';
+  document.getElementById('m-time').value='12:00';
+  document.getElementById('m-addr').value='';
+  document.getElementById('m-notes').value='';
+  ['mon','tue','wed','thu','fri'].forEach(d=>{document.getElementById('mc-'+d).checked=true;document.getElementById('dcb-'+d).classList.add('checked');});
+  document.getElementById('modal-bg').classList.remove('hidden');
+  setTimeout(()=>document.getElementById('m-name').focus(),50);
+}
+function openEdit(idx){
+  editIdx=idx;const c=DB[idx];
+  document.getElementById('modal-ttl').textContent='Edit Company';
+  document.getElementById('m-name').value=c.name;
+  document.getElementById('m-postal').value=c.postal||'';
+  document.getElementById('m-time').value=c.time;
+  document.getElementById('m-addr').value=c.addr||'';
+  document.getElementById('m-notes').value=c.notes||'';
+  ['mon','tue','wed','thu','fri'].forEach(d=>{const chk=!!c[d];document.getElementById('mc-'+d).checked=chk;document.getElementById('dcb-'+d).classList.toggle('checked',chk);});
+  document.getElementById('modal-bg').classList.remove('hidden');
+  setTimeout(()=>document.getElementById('m-name').focus(),50);
+}
+function saveCompany(){
+  const name=document.getElementById('m-name').value.trim();
+  if(!name){document.getElementById('m-name').focus();document.getElementById('m-name').style.borderColor='var(--red)';return;}
+  document.getElementById('m-name').style.borderColor='';
+  const obj={name,postal:document.getElementById('m-postal').value.trim(),time:document.getElementById('m-time').value||'12:00',addr:document.getElementById('m-addr').value.trim(),notes:document.getElementById('m-notes').value.trim(),mon:document.getElementById('mc-mon').checked?1:0,tue:document.getElementById('mc-tue').checked?1:0,wed:document.getElementById('mc-wed').checked?1:0,thu:document.getElementById('mc-thu').checked?1:0,fri:document.getElementById('mc-fri').checked?1:0};
+  if(editIdx!==null){const old=DB[editIdx].name;DB[editIdx]=obj;if(SEL.has(old)){SEL.delete(old);SEL.add(name);}}
+  else DB.unshift(obj);
+  closeModal();renderDB();renderCo();
+}
+function closeModal(){document.getElementById('modal-bg').classList.add('hidden');editIdx=null;}
+
+// ══════════════════════════════════════════════════════
+//  IMPORT
+// ══════════════════════════════════════════════════════
+function dov(e){e.preventDefault();document.getElementById('upzone').classList.add('drag');}
+function dlv(){document.getElementById('upzone').classList.remove('drag');}
+function ddr(e){e.preventDefault();dlv();if(e.dataTransfer.files[0])processFile(e.dataTransfer.files[0]);}
+function handleFile(e){if(e.target.files[0])processFile(e.target.files[0]);}
+function processFile(file){
+  const r=new FileReader();
+  r.onload=function(e){
+    let names=[];
+    if(file.name.endsWith('.csv')){
+      const lines=e.target.result.split('\n').map(l=>l.trim()).filter(Boolean);
+      const hdr=lines[0].toLowerCase().split(',');
+      const col=hdr.findIndex(h=>h.includes('company')||h.includes('name')||h.includes('branch'));
+      lines.slice(1).forEach(l=>{const p=l.split(',');names.push((p[col>=0?col:0]||'').replace(/^"|"$/g,'').trim());});
+    }else{
+      try{const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];const data=XLSX.utils.sheet_to_json(ws,{header:1});const h=(data[0]||[]).map(x=>(x||'').toString().toLowerCase());const col=h.findIndex(x=>x.includes('company')||x.includes('name'));data.slice(1).forEach(row=>names.push((row[col>=0?col:0]||'').toString().trim()));}catch(e){names=[];}
+    }
+    names=names.filter(Boolean);
+    const matched=[],unmatched=[];
+    names.forEach(n=>{const found=DB.find(c=>c.name.toLowerCase().includes(n.toLowerCase())||n.toLowerCase().includes(c.name.toLowerCase().slice(0,12)));if(found){matched.push(found);SEL.add(found.name);}else unmatched.push(n);});
+    updateBadges();
+    document.getElementById('imp-result').innerHTML=`
+      <div class="res-ok"><div class="rtitle"><i class="ti ti-check"></i> ${matched.length} matched &amp; added to selection</div>${matched.slice(0,12).map(c=>`<div class="ritem">· ${c.name} <span style="color:var(--txt3)">@ ${c.time}</span></div>`).join('')}${matched.length>12?`<div class="ritem" style="color:var(--txt3)">…and ${matched.length-12} more</div>`:''}</div>
+      ${unmatched.length?`<div class="res-warn"><div class="rtitle"><i class="ti ti-alert-triangle"></i> ${unmatched.length} not found in database</div>${unmatched.map(n=>`<div class="ritem">· ${n}</div>`).join('')}</div>`:''}
+      <div style="margin-top:12px;display:flex;gap:8px"><button class="btn btn-g" onclick="gotoRoute()"><i class="ti ti-wand"></i> Auto-assign</button><button class="btn" onclick="T('select')"><i class="ti ti-building-store"></i> Review selection</button></div>`;
+    document.getElementById('fi').value='';
+  };
+  file.name.endsWith('.csv')?r.readAsText(file):r.readAsArrayBuffer(file);
+}
+
+// ══════════════════════════════════════════════════════
+//  ADMIN JSON SYNC  (from adminapi.bellabona.com/api/companies)
+// ══════════════════════════════════════════════════════
+
+// Convert a unix-ms timestamp to HH:MM (read in UTC — admin stores wall-clock as UTC)
+function tsToHHMM(ts){
+  if(ts==null || ts==='' || isNaN(ts)) return '';
+  const d = new Date(Number(ts));
+  if(isNaN(d.getTime())) return '';
+  return d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC',hour12:false});
+}
+
+// Convert days array like ["Monday","Tuesday",...] to mon/tue/.. flags
+function daysArrayToFlags(arr){
+  const f={mon:0,tue:0,wed:0,thu:0,fri:0};
+  if(!Array.isArray(arr)) return f;
+  arr.forEach(d=>{
+    const s=(d||'').toString().toLowerCase();
+    if(s.startsWith('mon')) f.mon=1;
+    else if(s.startsWith('tue')) f.tue=1;
+    else if(s.startsWith('wed')) f.wed=1;
+    else if(s.startsWith('thu')) f.thu=1;
+    else if(s.startsWith('fri')) f.fri=1;
+  });
+  return f;
+}
+
+function importAdminJSON(){
+  const raw=(document.getElementById('admin-json').value||'').trim();
+  if(!raw){ alert('Paste the JSON from adminapi.bellabona.com/api/companies first'); return; }
+
+  let parsed;
+  try{ parsed=JSON.parse(raw); }
+  catch(e){
+    document.getElementById('admin-result').innerHTML='<div class="res-warn"><div class="rtitle"><i class="ti ti-alert-triangle"></i> Could not parse JSON</div><div class="ritem">'+e.message+'</div><div class="ritem">Make sure you copied the whole page (Ctrl+A, Ctrl+C).</div></div>';
+    return;
+  }
+
+  // The payload is { data: [ {company, branches:[...]}, ... ] }
+  const companies = Array.isArray(parsed) ? parsed
+                  : Array.isArray(parsed.data) ? parsed.data
+                  : (parsed.companies||[]);
+  if(!companies.length){
+    document.getElementById('admin-result').innerHTML='<div class="res-warn"><div class="rtitle">No companies found in the JSON.</div><div class="ritem">Top-level keys: '+Object.keys(parsed).join(', ')+'</div></div>';
+    return;
+  }
+
+  const onlyActive   = document.getElementById('admin-only-active').checked;
+  const addNew       = document.getElementById('admin-add-new').checked;
+  const overwrite    = document.getElementById('admin-overwrite').checked;
+  const skipCatering = document.getElementById('admin-skip-catering').checked;
+
+  let updated=0, added=0, skippedInactive=0, skippedCatering=0, filledPostal=0, filledAddr=0, branchesSeen=0;
+  const addedNames=[], updatedNames=[];
+
+  companies.forEach(co=>{
+    const branches = Array.isArray(co.branches) ? co.branches : [];
+    // If a company has no branches, treat the company itself as one target
+    const targets = branches.length ? branches : [co];
+
+    targets.forEach(b=>{
+      branchesSeen++;
+      const name=(b.name||'').toString().trim();
+      if(!name) return;
+
+      if(skipCatering && /^catering\s*[-–]/i.test(name)){ skippedCatering++; return; }
+
+      const active = (b.isActive===1 || b.isActive==='1' || b.isActive===true);
+      if(onlyActive && !active){ skippedInactive++; return; }
+
+      const postal=(b.postCode||b.postcode||b.postalCode||'').toString().trim();
+      const address=(b.address||'').toString().trim();
+      const city=(b.city||'').toString().trim();
+      const region=(b.region||'').toString().trim();
+      const delivery=tsToHHMM(b.deliveryTime);
+      const cutoff=tsToHHMM(b.cutOffTime);
+      const days=daysArrayToFlags(b.days);
+      // if no days at all, default to all weekdays so it still appears
+      if(!days.mon&&!days.tue&&!days.wed&&!days.thu&&!days.fri){days.mon=days.tue=days.wed=days.thu=days.fri=1;}
+
+      // find existing by exact then normalised name
+      let existing = DB.find(c=>c.name.toLowerCase()===name.toLowerCase());
+      if(!existing){
+        const norm=name.toLowerCase().replace(/[^a-z0-9]/g,'');
+        existing = DB.find(c=>c.name.toLowerCase().replace(/[^a-z0-9]/g,'')===norm);
+      }
+
+      if(existing){
+        if(overwrite){
+          if(postal){ if(!existing.postal) filledPostal++; existing.postal=postal; }
+          if(address){ if(!existing.addr) filledAddr++; existing.addr=address; }
+          if(city) existing.city=city;
+          if(region) existing.region=region;
+          if(delivery) existing.time=delivery;
+          if(cutoff) existing.cutoff=cutoff;
+          existing.mon=days.mon;existing.tue=days.tue;existing.wed=days.wed;existing.thu=days.thu;existing.fri=days.fri;
+          updated++; if(updatedNames.length<10) updatedNames.push(name);
+        }
+      } else if(addNew){
+        DB.unshift({
+          name, postal, addr:address, city, region,
+          time: delivery||'12:00', cutoff,
+          notes:'Synced from Admin',
+          mon:days.mon,tue:days.tue,wed:days.wed,thu:days.thu,fri:days.fri
+        });
+        added++; if(addedNames.length<10) addedNames.push(name);
+      }
+    });
+  });
+
+  saveState();
+  if(typeof renderDB==='function') renderDB();
+  if(typeof renderCo==='function') renderCo();
+  updateBadges();
+
+  document.getElementById('admin-result').innerHTML=`
+    <div class="res-ok">
+      <div class="rtitle"><i class="ti ti-check"></i> Sync complete — ${companies.length} companies, ${branchesSeen} branches read</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0">
+        <div class="scard"><div class="sv" style="font-size:18px">${updated}</div><div class="sl">updated</div></div>
+        <div class="scard"><div class="sv" style="font-size:18px;color:var(--acc)">${added}</div><div class="sl">new added</div></div>
+        <div class="scard"><div class="sv" style="font-size:18px;color:var(--grn)">${filledPostal}</div><div class="sl">postal filled</div></div>
+        <div class="scard"><div class="sv" style="font-size:18px;color:var(--grn)">${filledAddr}</div><div class="sl">address filled</div></div>
+      </div>
+      ${(skippedInactive||skippedCatering)?`<div class="ritem" style="color:var(--txt3)">${skippedInactive} inactive skipped${skippedCatering?', '+skippedCatering+' catering duplicates skipped':''}</div>`:''}
+      ${addedNames.length?`<div class="ritem" style="margin-top:6px"><strong>New:</strong> ${addedNames.join(', ')}${added>addedNames.length?'…':''}</div>`:''}
+      ${updatedNames.length?`<div class="ritem"><strong>Updated:</strong> ${updatedNames.join(', ')}${updated>updatedNames.length?'…':''}</div>`:''}
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button class="btn btn-p" onclick="T('db')"><i class="ti ti-database"></i> View database</button>
+      <button class="btn" onclick="T('map')"><i class="ti ti-map-2"></i> See on map</button>
+    </div>`;
+  document.getElementById('admin-json').value='';
+}
+
+// ══════════════════════════════════════════════════════
+//  LIVE ORDERS
+// ══════════════════════════════════════════════════════
+// ── API CONFIG (persisted in localStorage) ──
+const API_CFG_KEY='bb_api_cfg_v1';
+const DEFAULT_API_URL='https://kapi.bellabona.com/api/dispatcher?deliveryDate={date}';
+
+function loadApiConfig(){
+  let cfg={};
+  try{ cfg=JSON.parse(localStorage.getItem(API_CFG_KEY))||{}; }catch(e){}
+  return {
+    url: cfg.url || DEFAULT_API_URL,
+    authType: cfg.authType || 'cookie',
+    token: cfg.token || '',
+    headerName: cfg.headerName || 'X-API-Key',
+    queryName: cfg.queryName || 'api_key',
+  };
+}
+function applyApiConfigToForm(){
+  const c=loadApiConfig();
+  const url=document.getElementById('api-url'); if(url) url.value=c.url;
+  const at=document.getElementById('api-auth-type'); if(at) at.value=c.authType;
+  const tk=document.getElementById('api-token'); if(tk) tk.value=c.token;
+  const hn=document.getElementById('api-header-name'); if(hn) hn.value=c.headerName;
+  const qn=document.getElementById('api-query-name'); if(qn) qn.value=c.queryName;
+  onAuthTypeChange();
+}
+function onAuthTypeChange(){
+  const t=document.getElementById('api-auth-type').value;
+  document.getElementById('api-token-row').classList.toggle('hidden', t==='cookie');
+  document.getElementById('api-header-row').classList.toggle('hidden', t!=='apikey');
+  document.getElementById('api-query-row').classList.toggle('hidden', t!=='query');
+}
+function toggleApiSettings(){
+  const el=document.getElementById('api-settings');
+  el.classList.toggle('hidden');
+  if(!el.classList.contains('hidden')) applyApiConfigToForm();
+}
+function saveApiConfig(){
+  const cfg={
+    url: document.getElementById('api-url').value.trim()||DEFAULT_API_URL,
+    authType: document.getElementById('api-auth-type').value,
+    token: document.getElementById('api-token').value.trim(),
+    headerName: document.getElementById('api-header-name').value.trim()||'X-API-Key',
+    queryName: document.getElementById('api-query-name').value.trim()||'api_key',
+  };
+  localStorage.setItem(API_CFG_KEY, JSON.stringify(cfg));
+  const st=document.getElementById('live-st'); st.innerHTML='<span style="color:var(--grn)">✅ Settings saved</span>';
+}
+function clearApiConfig(){
+  if(!confirm('Reset API settings to defaults?')) return;
+  localStorage.removeItem(API_CFG_KEY);
+  applyApiConfigToForm();
+}
+
+// Build the final URL + fetch options from saved config
+function buildApiRequest(dt){
+  const c=loadApiConfig();
+  let url=c.url.replace('{date}', encodeURIComponent(dt));
+  // legacy support: if they used deliveryDate= with no placeholder, append
+  if(url.indexOf(dt)===-1 && url.indexOf('{date}')===-1){
+    url += (url.indexOf('?')>=0?'&':'?')+'deliveryDate='+encodeURIComponent(dt);
+  }
+  const opts={ method:'GET', headers:{ 'Accept':'application/json' } };
+  if(c.authType==='cookie'){
+    opts.credentials='include';
+  } else if(c.authType==='bearer'){
+    opts.headers['Authorization']='Bearer '+c.token;
+  } else if(c.authType==='apikey'){
+    opts.headers[c.headerName]=c.token;
+  } else if(c.authType==='query'){
+    url += (url.indexOf('?')>=0?'&':'?')+encodeURIComponent(c.queryName)+'='+encodeURIComponent(c.token);
+  }
+  return {url, opts, cfg:c};
+}
+
+async function fetchLive(){
+  const dt=document.getElementById('live-date').value;
+  if(!dt){alert('Pick a date');return;}
+  const st=document.getElementById('live-st');st.innerHTML='⏳ Fetching…';
+  const {url,opts}=buildApiRequest(dt);
+  try{
+    const res=await fetch(url,opts);
+    if(!res.ok){
+      // give specific guidance per status
+      let hint='';
+      if(res.status===401||res.status===403) hint=' — not authorized. Check your token in API settings.';
+      else if(res.status===404) hint=' — endpoint not found. Check the API URL.';
+      else if(res.status>=500) hint=' — server error. Try again later.';
+      throw new Error('HTTP '+res.status+hint);
+    }
+    const data=await res.json();
+    st.innerHTML='<span style="color:var(--grn)">✅ Loaded</span>';
+    processDispatcher(data,dt);
+  }catch(err){
+    // Distinguish CORS/network (TypeError) from HTTP errors
+    const isNetwork = (err instanceof TypeError);
+    if(isNetwork){
+      st.innerHTML='<span style="color:var(--red)">⚠️ Blocked (CORS or network)</span>';
+      showApiDiagnostics(url);
+    } else {
+      st.innerHTML='<span style="color:var(--red)">⚠️ '+err.message+'</span>';
+    }
+  }
+}
+
+async function testApiConnection(){
+  const dt=document.getElementById('live-date').value||today();
+  const st=document.getElementById('live-st');st.innerHTML='⏳ Testing…';
+  const {url,opts,cfg}=buildApiRequest(dt);
+  try{
+    const res=await fetch(url,opts);
+    if(res.ok){
+      st.innerHTML='<span style="color:var(--grn)">✅ Connection works! ('+res.status+')</span>';
+      document.getElementById('live-results').innerHTML=
+        '<div class="res-ok"><div class="rtitle"><i class="ti ti-check"></i> Connection successful</div>'+
+        '<div class="ritem">The app reached the API and got a valid response. You can now Fetch orders normally.</div></div>';
+    } else {
+      st.innerHTML='<span style="color:var(--amb)">Reached server, but HTTP '+res.status+'</span>';
+      showApiDiagnostics(url, res.status);
+    }
+  }catch(err){
+    st.innerHTML='<span style="color:var(--red)">⚠️ Could not reach API</span>';
+    showApiDiagnostics(url);
+  }
+}
+
+function showApiDiagnostics(url, status){
+  const origin = (location.origin && location.origin!=='null') ? location.origin : 'file:// (opened from disk)';
+  let host=''; try{ host=new URL(url).host; }catch(e){ host='(invalid URL)'; }
+  const statusLine = status
+    ? `<div class="ritem">The server responded with <strong>HTTP ${status}</strong> — usually an auth/token issue rather than CORS.</div>`
+    : `<div class="ritem">The request was <strong>blocked before a response</strong> — almost always CORS or the API not being reachable from this page.</div>`;
+  document.getElementById('live-results').innerHTML=`
+    <div class="res-warn">
+      <div class="rtitle"><i class="ti ti-alert-triangle"></i> Couldn't fetch directly — here's why &amp; how to fix it</div>
+      ${statusLine}
+      <div style="font-size:12px;color:var(--txt2);margin:8px 0;line-height:1.6">
+        <strong>Your app's origin:</strong> <code style="background:var(--surf);padding:1px 5px;border-radius:4px">${origin}</code><br>
+        <strong>API host:</strong> <code style="background:var(--surf);padding:1px 5px;border-radius:4px">${host}</code>
+      </div>
+      <div style="font-size:12px;color:var(--txt2);line-height:1.7">
+        For the browser to allow this, the API admin needs to either:
+        <div style="margin:6px 0 6px 4px">
+          • Add your origin (<code style="font-size:11px">${origin}</code>) to the API's <strong>CORS allow-list</strong>, and<br>
+          • Give you a <strong>read-only token</strong> (then set it in API settings above), <em>or</em><br>
+          • Host this planner on an allowed subdomain (e.g. <code style="font-size:11px">planner.bellabona.com</code>).
+        </div>
+        In the meantime, <strong>Paste JSON</strong> below always works.
+      </div>
+      <div style="margin-top:10px">
+        <button class="btn btn-sm btn-p" onclick="copyAdminEmail()"><i class="ti ti-mail"></i> Copy email to send admin</button>
+      </div>
+    </div>`;
+}
+
+function copyAdminEmail(){
+  const origin=(location.origin && location.origin!=='null')?location.origin:'(the page is opened from a file — I may need it hosted on a URL)';
+  const cfg=loadApiConfig();
+  let host=''; try{ host=new URL(cfg.url.replace('{date}','2026-01-01')).host; }catch(e){}
+  const body=
+`Subject: Read-only API access for the route planning tool
+
+Hi team,
+
+I've built an internal route-planning tool that would benefit from reading the daily dispatcher orders automatically (read-only, GET requests only). Right now the browser blocks the request.
+
+Could you help with one of these:
+
+1) Provide a read-only API token/key for the dispatcher endpoint
+   (${host || 'kapi.bellabona.com'}), and tell me:
+   - the auth method (Bearer token, or a custom header like X-API-Key, or a URL query parameter)
+   - the exact header/parameter name to use
+
+2) Add this tool's origin to the API's CORS allow-list:
+   ${origin}
+
+   OR, alternatively, host the tool on an allowed subdomain
+   (e.g. planner.bellabona.com) so it's same-site.
+
+The tool only ever performs read-only GET requests to fetch the day's orders. It never writes or modifies anything.
+
+Thanks!`;
+  navigator.clipboard.writeText(body).then(()=>{
+    const st=document.getElementById('live-st');
+    st.innerHTML='<span style="color:var(--grn)">✅ Email copied — paste it to your admin</span>';
+  }).catch(()=>{
+    // fallback: show in a prompt
+    window.prompt('Copy this email to your admin:', body);
+  });
+}
+function parsePaste(){
+  const raw=document.getElementById('json-paste').value.trim();
+  if(!raw){alert('Paste JSON first');return;}
+  try{processDispatcher(JSON.parse(raw),document.getElementById('live-date').value||today());}
+  catch(e){document.getElementById('live-results').innerHTML='<div class="res-warn"><div class="rtitle">Invalid JSON — could not parse</div></div>';}
+}
+function fuzzyMatch(dbName, orderName) {
+  const n1 = dbName.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const n2 = orderName.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!n1 || !n2) return false;
+  const minLen = Math.min(n1.length, n2.length, 12);
+  return n1.includes(n2.slice(0, minLen)) || n2.includes(n1.slice(0, minLen));
+}
+
+function parseTime(raw) {
+  if (!raw) return '';
+  if (/^\d{2}:\d{2}$/.test(String(raw))) return raw;
+  try {
+    const d = new Date(typeof raw === 'number' ? raw : raw);
+    if (!isNaN(d)) return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  } catch(e) {}
+  return '';
+}
+
+function dayFlagFromDate(dt) {
+  if (!dt) return {};
+  const d = new Date(dt);
+  if (isNaN(d)) return {};
+  const day = d.getDay();
+  if (day===1) return {mon:1};
+  if (day===2) return {tue:1};
+  if (day===3) return {wed:1};
+  if (day===4) return {thu:1};
+  if (day===5) return {fri:1};
+  return {};
+}
+
+function processDispatcher(data, dt) {
+  // ── 1. Extract branches ──
+  let branches = [];
+  if (Array.isArray(data)) branches = data;
+  else if (data.branches && Array.isArray(data.branches)) branches = data.branches;
+  else if (data.data && Array.isArray(data.data)) branches = data.data;
+  else { for (const k of Object.keys(data)) { if (Array.isArray(data[k]) && data[k].length) { branches = data[k]; break; } } }
+
+  if (!branches.length) {
+    document.getElementById('live-results').innerHTML =
+      '<div class="res-warn"><div class="rtitle">No branch data found. Keys: ' + Object.keys(data).join(', ') + '</div></div>';
+    return;
+  }
+
+  // ── 2. Normalise ──
+  const orders = branches.map(b => ({
+    name:      (b.name || b.branchName || b.companyName || b.company || b.branch || '').trim(),
+    readyBy:   parseTime(b.readyBy || b.ready_by || b.readyTime || b.ready || ''),
+    leavingBy: parseTime(b.leavingBy || b.leaving_by || b.leavingTime || b.leaving || ''),
+    driver:    b.driverName || b.driver || b.driverAssigned || '',
+    qty:       b.totalQuantity || b.quantity || b.total || 0,
+    postal:    (b.postalCode || b.postal || b.zip || '').toString().trim(),
+    address:   b.address || b.addr || '',
+  })).filter(o => o.name);
+
+  // ── 3. Match or auto-add ──
+  const matched   = [];
+  const autoAdded = [];
+  const dayFlags  = dayFlagFromDate(dt);
+  const allWeekdays = {mon:1,tue:1,wed:1,thu:1,fri:1};
+
+  orders.forEach(o => {
+    const dbEntry = DB.find(c => fuzzyMatch(c.name, o.name));
+    if (dbEntry) {
+      matched.push({ order: o, db: dbEntry });
+      SEL.add(dbEntry.name);
+    } else {
+      const newEntry = {
+        name:   o.name,
+        postal: o.postal || '',
+        addr:   o.address || '',
+        time:   o.readyBy || o.leavingBy || '12:00',
+        notes:  'Auto-added from live orders ' + dt,
+        ...(Object.keys(dayFlags).length ? dayFlags : allWeekdays),
+        mon: dayFlags.mon || (Object.keys(dayFlags).length ? 0 : 1),
+        tue: dayFlags.tue || (Object.keys(dayFlags).length ? 0 : 1),
+        wed: dayFlags.wed || (Object.keys(dayFlags).length ? 0 : 1),
+        thu: dayFlags.thu || (Object.keys(dayFlags).length ? 0 : 1),
+        fri: dayFlags.fri || (Object.keys(dayFlags).length ? 0 : 1),
+      };
+      DB.unshift(newEntry);
+      SEL.add(newEntry.name);
+      autoAdded.push({ order: o, db: newEntry });
+    }
+  });
+
+  if (autoAdded.length) saveState();
+  updateBadges();
+  document.getElementById('badge-live').classList.remove('hidden');
+  document.getElementById('badge-live').textContent = orders.length;
+
+  // ── 4. Sort result back to original order ──
+  const allResolved = orders.map(o => {
+    const m = matched.find(x => x.order === o);
+    const a = autoAdded.find(x => x.order === o);
+    return m ? {...m, isNew:false} : {...a, isNew:true};
+  }).filter(Boolean);
+
+  // ── 5. Render ──
+  const newBanner = autoAdded.length ? `
+    <div style="background:var(--acc-bg);border:1px solid var(--acc-brd);border-radius:var(--r);padding:12px 14px;margin-bottom:14px">
+      <div style="font-size:12px;font-weight:700;color:var(--acc);margin-bottom:6px">
+        <i class="ti ti-circle-plus"></i> ${autoAdded.length} new compan${autoAdded.length===1?'y':'ies'} automatically added to your database
+      </div>
+      <div style="font-size:11px;color:var(--acc2);margin-bottom:10px">
+        Found in today's orders but not in your DB — added automatically and selected for routing. Review and edit their details in the <strong>Company DB</strong> tab.
+      </div>
+      ${autoAdded.map(x => `
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--acc-brd)">
+          <i class="ti ti-building-plus" style="color:var(--acc);font-size:15px;flex-shrink:0"></i>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:12px;font-weight:600">${x.order.name}</div>
+            <div style="font-size:10px;color:var(--txt3)">
+              Time: ${x.db.time}
+              ${x.order.postal ? ' · Postal: ' + x.order.postal : ''}
+              ${x.order.driver ? ' · Driver: ' + x.order.driver : ''}
+            </div>
+          </div>
+          <button class="btn btn-sm" onclick="openEdit(DB.findIndex(c=>c.name===decodeURIComponent('${encodeURIComponent(x.db.name)}')));T('db')" style="flex-shrink:0">
+            <i class="ti ti-edit"></i> Edit
+          </button>
+        </div>`).join('')}
+    </div>` : '';
+
+  document.getElementById('live-results').innerHTML = `
+    <div class="panel">
+      <div class="ptitle">
+        <i class="ti ti-list-check"></i> ${orders.length} orders for ${dt}
+        <div class="ptitle-right">
+          <button class="btn btn-g" onclick="gotoRoute()"><i class="ti ti-wand"></i> Auto-assign</button>
+          <button class="btn" onclick="T('select')"><i class="ti ti-building-store"></i> Review</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px">
+        <div class="scard"><div class="sv">${orders.length}</div><div class="sl">total orders</div></div>
+        <div class="scard"><div class="sv" style="color:var(--grn)">${matched.length}</div><div class="sl">matched in DB</div></div>
+        <div class="scard"><div class="sv" style="color:var(--acc)">${autoAdded.length}</div><div class="sl">new · added to DB</div></div>
+        <div class="scard"><div class="sv">${SEL.size}</div><div class="sl">selected for route</div></div>
+      </div>
+      ${newBanner}
+      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">
+        <thead><tr style="border-bottom:2px solid var(--brd)">
+          <th style="text-align:left;padding:6px 9px;color:var(--txt3);font-size:11px;font-weight:600">Company</th>
+          <th style="text-align:left;padding:6px 9px;color:var(--txt3);font-size:11px;font-weight:600">Ready by</th>
+          <th style="text-align:left;padding:6px 9px;color:var(--txt3);font-size:11px;font-weight:600">Leaving</th>
+          <th style="text-align:left;padding:6px 9px;color:var(--txt3);font-size:11px;font-weight:600">Driver</th>
+          <th style="text-align:left;padding:6px 9px;color:var(--txt3);font-size:11px;font-weight:600">Postal</th>
+          <th style="text-align:left;padding:6px 9px;color:var(--txt3);font-size:11px;font-weight:600">Status</th>
+        </tr></thead>
+        <tbody>${allResolved.map(({order:o, db:dbE, isNew}) => {
+          const p = dbE ? (dbE.postal||'') : '';
+          const rowBg = isNew ? 'var(--acc-bg)' : '';
+          const status = isNew
+            ? '<span class="tag" style="background:var(--acc-bg);color:var(--acc);border:1px solid var(--acc-brd)">✦ new · added</span>'
+            : '<span class="tag tag-ok">✓ matched</span>';
+          return '<tr style="border-bottom:1px solid var(--brd);background:' + rowBg + '" onmouseover="this.style.background=\'var(--surf2)\'" onmouseout="this.style.background=\'' + rowBg + '\'">'
+            + '<td style="padding:6px 9px;font-weight:600;max-width:220px"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + o.name + '</div></td>'
+            + '<td style="padding:6px 9px;color:var(--acc);font-weight:700">' + (o.readyBy||'—') + '</td>'
+            + '<td style="padding:6px 9px;color:var(--txt2)">' + (o.leavingBy||'—') + '</td>'
+            + '<td style="padding:6px 9px;color:var(--txt2)">' + (o.driver||'—') + '</td>'
+            + '<td style="padding:6px 9px;color:var(--txt3)">' + (p||'—') + '</td>'
+            + '<td style="padding:6px 9px">' + status + '</td>'
+            + '</tr>';
+        }).join('')}</tbody>
+      </table></div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════════════
+//  LOCALSTORAGE PERSISTENCE
+// ══════════════════════════════════════════════════════
+const LS_KEY = 'bb_planner_v3';
+let saveTimer = null;
+
+function saveState() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      const state = {
+        DB,
+        DRIVERS: DRIVERS.map(d => ({name:d.name, stops:d.stops, visible:d.visible!==false, cap:d.cap||0})),
+        SEL: [...SEL],
+        DAY,
+        savedAt: new Date().toISOString()
+      };
+      localStorage.setItem(LS_KEY, JSON.stringify(state));
+      const el = document.getElementById('save-text');
+      if (el) {
+        const t = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+        el.textContent = 'Saved ' + t;
+      }
+    } catch(e) { console.warn('Save failed:', e); }
+  }, 600);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return false;
+    const state = JSON.parse(raw);
+    if (state.DB && Array.isArray(state.DB) && state.DB.length > 10) {
+      DB = state.DB;
+    }
+    if (state.DRIVERS && Array.isArray(state.DRIVERS) && state.DRIVERS.length) {
+      DRIVERS = state.DRIVERS.map(d => ({
+        name: d.name || 'Driver',
+        stops: Array.isArray(d.stops) ? d.stops : [],
+        visible: d.visible !== false,
+        cap: d.cap||0
+      }));
+      document.getElementById('dc-val').value = DRIVERS.length;
+    }
+    if (state.SEL && Array.isArray(state.SEL)) SEL = new Set(state.SEL);
+    if (state.DAY) {
+      DAY = state.DAY;
+      ['mon','tue','wed','thu','fri'].forEach(x =>
+        document.getElementById('dp-'+x).classList.toggle('active', x === DAY));
+    }
+    const el = document.getElementById('save-text');
+    if (el && state.savedAt) {
+      const t = new Date(state.savedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+      el.textContent = 'Saved ' + t;
+    }
+    return true;
+  } catch(e) {
+    console.warn('Load failed:', e);
+    return false;
+  }
+}
+
+function confirmReset() {
+  if (!confirm('Reset ALL data to factory defaults?\n\nThis will clear your custom companies, routes, and driver assignments. The original company database will be restored.')) return;
+  localStorage.removeItem(LS_KEY);
+  location.reload();
+}
+
+// ══════════════════════════════════════════════════════
+//  PER-DAY ROUTE STORAGE  (save/load a full day's routes by date)
+// ══════════════════════════════════════════════════════
+const DAYS_KEY = 'bb_planner_days_v3';
+
+function loadAllDays(){
+  try{ return JSON.parse(localStorage.getItem(DAYS_KEY)) || {}; }
+  catch(e){ return {}; }
+}
+function saveAllDays(obj){
+  try{ localStorage.setItem(DAYS_KEY, JSON.stringify(obj)); }catch(e){ console.warn(e); }
+}
+
+function onRouteDateChange(){
+  // when user picks a date that already has a saved route, offer to load it
+  const d = document.getElementById('route-date').value;
+  if(!d) return;
+  const all = loadAllDays();
+  if(all[d]){
+    if(confirm('A saved route exists for '+d+'.\n\nLoad it now? (Your current unsaved routes will be replaced.)')){
+      loadDayRoute(d);
+    }
+  }
+  updateSavedDaysCount();
+}
+
+function saveDayRoute(){
+  const d = document.getElementById('route-date').value || today();
+  const all = loadAllDays();
+  all[d] = {
+    date: d,
+    day: DAY,
+    drivers: DRIVERS.map(dr=>({name:dr.name, stops:dr.stops, visible:dr.visible!==false, cap:dr.cap||0})),
+    savedAt: new Date().toISOString(),
+    totalStops: DRIVERS.reduce((s,dr)=>s+dr.stops.length,0)
+  };
+  saveAllDays(all);
+  updateSavedDaysCount();
+  // brief confirmation
+  const el=document.getElementById('save-text');
+  if(el) el.textContent='Day '+d+' saved';
+  alert('✓ Route for '+d+' saved ('+all[d].totalStops+' stops across '+DRIVERS.length+' drivers).');
+}
+
+function loadDayRoute(d){
+  const all = loadAllDays();
+  const rec = all[d];
+  if(!rec) return;
+  DRIVERS = rec.drivers.map(dr=>({
+    name: dr.name||'Driver',
+    stops: Array.isArray(dr.stops)?dr.stops:[],
+    visible: dr.visible!==false,
+    cap: dr.cap||0
+  }));
+  if(rec.day){ DAY=rec.day;
+    ['mon','tue','wed','thu','fri'].forEach(x=>document.getElementById('dp-'+x).classList.toggle('active',x===DAY));
+  }
+  SEL=new Set();
+  DRIVERS.forEach(dr=>dr.stops.forEach(s=>SEL.add(s.name)));
+  document.getElementById('route-date').value=d;
+  document.getElementById('dc-val').value=DRIVERS.length;
+  updateBadges();renderPanels();renderRouteStats();renderLegend();renderDrvSetup();
+  saveState();
+  closeSavedDays();
+}
+
+function deleteDayRoute(d){
+  if(!confirm('Delete the saved route for '+d+'?')) return;
+  const all=loadAllDays();
+  delete all[d];
+  saveAllDays(all);
+  updateSavedDaysCount();
+  renderSavedDaysList();
+}
+
+function updateSavedDaysCount(){
+  const n=Object.keys(loadAllDays()).length;
+  const el=document.getElementById('saved-days-count');
+  if(el) el.textContent=n;
+}
+
+function openSavedDays(){
+  renderSavedDaysList();
+  document.getElementById('saved-days-modal').classList.remove('hidden');
+}
+function closeSavedDays(){
+  document.getElementById('saved-days-modal').classList.add('hidden');
+}
+function renderSavedDaysList(){
+  const all=loadAllDays();
+  const keys=Object.keys(all).sort().reverse();
+  const el=document.getElementById('saved-days-list');
+  if(!keys.length){
+    el.innerHTML='<div style="padding:24px;text-align:center;color:var(--txt3)">No saved days yet.<br>Pick a date and click \'Save day\'.</div>';
+    return;
+  }
+  const dayNames={mon:'Mon',tue:'Tue',wed:'Wed',thu:'Thu',fri:'Fri'};
+  el.innerHTML=keys.map(d=>{
+    const rec=all[d];
+    const dateObj=new Date(d);
+    const weekday=dateObj.toLocaleDateString(undefined,{weekday:'long'});
+    return `<div style="display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid var(--brd)">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:600;color:var(--txt)">${d} <span style="color:var(--txt3);font-weight:400">· ${weekday}</span></div>
+        <div style="font-size:11px;color:var(--txt3)">${rec.totalStops||0} stops · ${(rec.drivers||[]).length} drivers · saved ${new Date(rec.savedAt).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+      </div>
+      <button class="btn btn-sm btn-p" onclick="loadDayRoute('${d}')"><i class="ti ti-folder-open"></i> Load</button>
+      <button class="btn btn-sm btn-d" onclick="deleteDayRoute('${d}')"><i class="ti ti-trash"></i></button>
+    </div>`;
+  }).join('');
+}
+
+// Patch all state-modifying functions to auto-save
+const _origFunctions = [
+  'setDay','setDC','changeDC','addDriver','removeDriver',
+  'autoAssign','rmStop','moveStop','sortDriver',
+  'saveCompany','delComp','addStopManual',
+  'toggleMapDrv','toggleSel','selAll','clearSel'
+];
+// We wrap save into key state mutations instead via proxy approach
+// Simpler: call saveState() at the end of each mutating function
+// Already done inline below via patching
+
+// ══════════════════════════════════════════════════════
+//  MAP NAVIGATION
+// ══════════════════════════════════════════════════════
+function navPopupHTML(s, driverName, stopNum, di) {
+  const addr = s.addr
+    ? encodeURIComponent(s.addr + ', Berlin, Germany')
+    : encodeURIComponent((s.name || '') + ', ' + (s.postal || '') + ' Berlin, Germany');
+  const addrRaw = s.addr || (s.name + ', ' + (s.postal||'') + ' Berlin');
+
+  // Coord-based nav if we have postal coords
+  const coords = coordFor(s);
+  const latLng = coords ? coords[0] + ',' + coords[1] : null;
+
+  const gmapsUrl = latLng
+    ? `https://www.google.com/maps/dir/?api=1&destination=${latLng}&travelmode=driving`
+    : `https://www.google.com/maps/dir/?api=1&destination=${addr}&travelmode=driving`;
+
+  const wazeUrl = latLng
+    ? `https://waze.com/ul?ll=${latLng}&navigate=yes`
+    : `https://waze.com/ul?q=${addr}&navigate=yes`;
+
+  const appleUrl = latLng
+    ? `http://maps.apple.com/?daddr=${latLng}&dirflg=d`
+    : `http://maps.apple.com/?daddr=${addr}&dirflg=d`;
+
+  return `<div class="nav-popup">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+      <div style="width:22px;height:22px;border-radius:50%;background:${COLORS[di%COLORS.length]};color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">${stopNum}</div>
+      <div>
+        <div class="nav-popup-name">${s.name}</div>
+        <div class="nav-popup-meta">${s.postal||''} ${area(s.postal)||''} · 👤 ${driverName}</div>
+      </div>
+    </div>
+    <div class="nav-popup-time">🕐 ${s.time} → ${addHalf(s.time)}</div>
+    <div class="nav-popup-btns">
+      <a class="nav-btn nav-btn-gmaps" href="${gmapsUrl}" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        Navigate with Google Maps
+      </a>
+      <a class="nav-btn nav-btn-waze" href="${wazeUrl}" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><circle cx="12" cy="12" r="10"/><circle cx="9" cy="11" r="1.5" fill="#333"/><circle cx="15" cy="11" r="1.5" fill="#333"/><path d="M9 15c1 1.5 5 1.5 6 0" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+        Navigate with Waze
+      </a>
+      <a class="nav-btn nav-btn-apple" href="${appleUrl}" target="_blank" rel="noopener">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+        Apple Maps
+      </a>
+      <button class="nav-btn nav-btn-copy" onclick="copyAddr('${addrRaw.replace(/'/g,"\\'")}')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        Copy address
+      </button>
+    </div>
+  </div>`;
+}
+
+function copyAddr(addr) {
+  navigator.clipboard.writeText(addr).then(() => {
+    const btns = document.querySelectorAll('.nav-btn-copy');
+    btns.forEach(b => { b.textContent = '✓ Copied!'; setTimeout(() => { b.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy address'; }, 2000); });
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  REAL ROAD ROUTING via OSRM (free, no API key)
+// ══════════════════════════════════════════════════════
+
+// Cache routes so we don't re-fetch on every toggle
+const routeCache = {};
+
+function routeCacheKey(pts) {
+  return pts.map(p => p[0].toFixed(4) + ',' + p[1].toFixed(4)).join('|');
+}
+
+async function fetchOSRMRoute(pts) {
+  // pts = [[lat,lng], [lat,lng], ...]
+  const key = routeCacheKey(pts);
+  if (routeCache[key]) return routeCache[key];
+  // OSRM expects lng,lat order
+  const coords = pts.map(p => p[1].toFixed(6) + ',' + p[0].toFixed(6)).join(';');
+  const url = `https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson&steps=false`;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('OSRM ' + res.status);
+    const data = await res.json();
+    if (data.code !== 'Ok' || !data.routes || !data.routes[0]) throw new Error('No route');
+    const coords2 = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]); // back to [lat,lng]
+    routeCache[key] = coords2;
+    return coords2;
+  } catch(e) {
+    console.warn('OSRM failed, falling back to straight line:', e.message);
+    return null; // caller will use straight line fallback
+  }
+}
+
+// Place markers only (no lines yet), returns {allPts, driverPts}
+function placeMarkers() {
+  mapLayers.forEach(l => mapObj.removeLayer(l)); mapLayers = [];
+  const allPts = [];
+  const driverPts = []; // [[pt,...], [pt,...]] per driver
+
+  DRIVERS.forEach((d, di) => {
+    const pts = [];
+    if (d.visible === false) { driverPts.push(null); return; }
+    d.stops.forEach((s, si) => {
+      const base = coordFor(s); if (!base) return;
+      // Small deterministic jitter per company so overlapping pins don't stack
+      const hash = (s.name||'').split('').reduce((a,c)=>a+c.charCodeAt(0),0);
+      const jit = [(((hash * 7) % 100) - 50) * 0.00003, (((hash * 13) % 100) - 50) * 0.00003];
+      const ll = [base[0] + jit[0], base[1] + jit[1]];
+      pts.push(ll); allPts.push(ll);
+      const icon = L.divIcon({
+        className: '',
+        html: `<div style="width:30px;height:30px;border-radius:50%;background:${COLORS[di%COLORS.length]};color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3);cursor:pointer;z-index:${1000+si}">${si+1}</div>`,
+        iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -18]
+      });
+      const mk = L.marker(ll, {icon}).addTo(mapObj);
+      mk.bindPopup(navPopupHTML(s, d.name, si+1, di), {maxWidth: 270, minWidth: 230});
+      mapLayers.push(mk);
+    });
+    driverPts.push(pts);
+  });
+  return {allPts, driverPts};
+}
+
+// ── ALL-COMPANIES CLUSTERED VIEW ──
+// ══════════════════════════════════════════════════════
+//  GEOCODING  (turn street addresses into map coordinates)
+// ══════════════════════════════════════════════════════
+// Which companies still can't be placed on the map?
+function companiesMissingCoords(){
+  return DB.filter(c=>!coordFor(c));
+}
+// Of those, which have an address we could geocode?
+function companiesGeocodable(){
+  return DB.filter(c=>!coordFor(c) && (c.addr && c.addr.trim().length>3));
+}
+function updateGeoMissingInfo(){
+  const el=document.getElementById('geo-missing-info');
+  if(!el) return;
+  const missing=companiesMissingCoords().length;
+  const fixable=companiesGeocodable().length;
+  if(missing===0){
+    el.innerHTML='<span style="color:var(--grn)">✓ All companies are on the map</span>';
+  }else{
+    el.innerHTML=`<strong>${missing}</strong> not shown`+
+      (fixable?` · <strong style="color:var(--acc)">${fixable}</strong> have an address to locate`:` · none have an address`);
+  }
+}
+
+async function geocodeMissing(){
+  const todo=companiesGeocodable();
+  const btn=document.getElementById('geo-btn');
+  const st=document.getElementById('geo-status');
+  if(!todo.length){
+    alert('No companies to locate.\n\nEither all are already on the map, or the ones missing have no address. Add an address in Company DB, then try again.');
+    return;
+  }
+  if(!confirm('Look up map locations for '+todo.length+' compan'+(todo.length>1?'ies':'y')+' from their addresses?\n\nThis uses the free OpenStreetMap geocoder and takes about 1 second each (so ~'+Math.ceil(todo.length)+'s). Results are saved so this only runs once.')){
+    return;
+  }
+  btn.disabled=true; btn.style.opacity='.6';
+  st.style.display='block';
+  let done=0, ok=0, fail=0;
+  for(const c of todo){
+    st.textContent=`Locating ${done+1}/${todo.length}: ${c.name.slice(0,28)}…`;
+    const coord=await geocodeOne(c);
+    if(coord){ GEO[c.name]=coord; ok++; } else { fail++; }
+    done++;
+    saveGeo();
+    // Nominatim usage policy: max ~1 request/second
+    await new Promise(r=>setTimeout(r, 1100));
+  }
+  btn.disabled=false; btn.style.opacity='1';
+  st.textContent=`Done — ${ok} located${fail?', '+fail+' not found':''}.`;
+  updateGeoMissingInfo();
+  refreshMap();
+  setTimeout(()=>{ st.style.display='none'; }, 4000);
+}
+
+async function geocodeOne(c){
+  // build a query from address + postal + city + Germany
+  const parts=[];
+  if(c.addr) parts.push(c.addr);
+  if(c.postal) parts.push(c.postal);
+  if(c.city) parts.push(c.city);
+  parts.push('Germany');
+  const q=encodeURIComponent(parts.join(', '));
+  const url=`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${q}`;
+  try{
+    const res=await fetch(url,{headers:{'Accept':'application/json'}});
+    if(!res.ok) return null;
+    const data=await res.json();
+    if(data && data[0] && data[0].lat && data[0].lon){
+      return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+    }
+  }catch(e){ /* CORS or network — return null */ }
+  return null;
+}
+
+function renderAllCompanies(){
+  const dayFilter = (document.getElementById('all-co-day')||{}).value || '';
+  companyMarkers = {}; // reset search lookup
+  updateGeoMissingInfo();
+
+  // Build list of companies with coordinates
+  let items = [];
+  DB.forEach(c=>{
+    if(dayFilter && c[dayFilter]!==1) return;
+    const base = coordFor(c);
+    if(!base) return; // no coordinate available
+    items.push({ ll:[base[0], base[1]], c });
+  });
+
+  // update count label
+  const cnt=document.getElementById('all-co-count');
+  if(cnt) cnt.textContent='('+items.length+')';
+
+  if(!items.length){
+    return;
+  }
+
+  // Spread companies sharing the same postal coordinate into a tidy ring
+  items = spreadSameSpot(items);
+
+  // Build cluster group
+  clusterLayer = L.markerClusterGroup({
+    // radius shrinks as you zoom in, so clusters break apart progressively.
+    // far out (z≤11): tight grouping; mid zoom: loosens; close: tiny radius
+    maxClusterRadius: function(zoom){
+      if(zoom <= 11) return 55;
+      if(zoom === 12) return 40;
+      if(zoom === 13) return 25;
+      if(zoom === 14) return 15;
+      return 8; // z15+ almost everything separates
+    },
+    disableClusteringAtZoom: 15, // at this zoom and beyond, show every pin individually
+    spiderfyOnMaxZoom: true,
+    showCoverageOnHover: false,
+    spiderfyDistanceMultiplier: 1.6,
+    iconCreateFunction: function(cluster){
+      const n = cluster.getChildCount();
+      let size = 36, fs = 13;
+      if(n>=100){ size=52; fs=15; }
+      else if(n>=25){ size=46; fs=14; }
+      else if(n>=10){ size=40; fs=13; }
+      const c1 = '#1a56db';
+      return L.divIcon({
+        className:'',
+        html:`<div style="width:${size}px;height:${size}px;border-radius:50%;background:${c1};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:${fs}px;border:3px solid #fff;box-shadow:0 3px 12px rgba(0,0,0,.35)">${n}</div>`,
+        iconSize:[size,size]
+      });
+    }
+  });
+
+  items.forEach(it=>{
+    const c = it.c;
+    const inSel = SEL.has(c.name);
+    const dot = inSel ? '#0e7444' : '#c2410c';
+    const icon = L.divIcon({
+      className:'',
+      html:`<div style="width:16px;height:16px;border-radius:50%;background:${dot};border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer"></div>`,
+      iconSize:[16,16], iconAnchor:[8,8], popupAnchor:[0,-8]
+    });
+    const days=['mon','tue','wed','thu','fri'].filter(d=>c[d]).map(d=>d[0].toUpperCase()+d.slice(1,3)).join(' ');
+    const mk = L.marker(it.ll, {icon});
+    mk.bindPopup(
+      `<div style="font-family:-apple-system,sans-serif;min-width:200px">
+        <strong style="font-size:13px">${c.name}</strong><br>
+        <span style="font-size:11px;color:#6b6860">${c.postal||''} ${area(c.postal)||''}</span><br>
+        <span style="font-size:12px;color:#1a56db;font-weight:700">🕐 ${c.time||'—'} → ${addHalf(c.time)}</span><br>
+        <span style="font-size:11px;color:#6b6860">Days: ${days||'—'}</span><br>
+        <span style="font-size:11px;font-weight:600;color:${inSel?'#0e7444':'#c2410c'}">${inSel?'✓ selected for route':'not selected'}</span>
+      </div>`, {maxWidth:260, minWidth:210}
+    );
+    clusterLayer.addLayer(mk);
+    // remember marker for search-to-zoom
+    companyMarkers[c.name] = { marker: mk, ll: it.ll };
+  });
+
+  mapObj.addLayer(clusterLayer);
+  // fit to all
+  try{
+    const b = clusterLayer.getBounds();
+    if(b.isValid()) setTimeout(()=>mapObj.fitBounds(b,{padding:[40,220]}),80);
+  }catch(e){}
+
+  // if a search asked to open a specific company, do it now that markers exist
+  if(pendingSearchTarget){
+    const tgt=pendingSearchTarget; pendingSearchTarget=null;
+    setTimeout(()=>openMapMarker(tgt), 200);
+  }
+}
+
+async function refreshMap() {
+  if (!mapObj) return;
+
+  // Always clear the cluster layer first (used only in 'all' view)
+  if (clusterLayer) { mapObj.removeLayer(clusterLayer); clusterLayer = null; }
+
+  if (MAP_VIEW === 'all') {
+    // clear any route markers/lines
+    mapLayers.forEach(l => mapObj.removeLayer(l)); mapLayers = [];
+    renderAllCompanies();
+    return;
+  }
+
+  renderMapToggles();
+
+  const {allPts, driverPts} = placeMarkers();
+
+  if (ROUTE_MODE === 'straight') {
+    // Draw straight dashed lines immediately
+    DRIVERS.forEach((d, di) => {
+      const pts = driverPts[di];
+      if (!pts || pts.length < 2) return;
+      const pl = L.polyline(pts, {
+        color: COLORS[di%COLORS.length], weight: 3, opacity: .7, dashArray: '8,5'
+      }).addTo(mapObj);
+      mapLayers.push(pl);
+    });
+    if (allPts.length) setTimeout(() => mapObj.fitBounds(L.latLngBounds(allPts), {padding:[40,220]}), 80);
+    return;
+  }
+
+  // ROAD MODE — fetch OSRM routes per driver
+  const loadEl = document.getElementById('route-loading');
+  if (loadEl) loadEl.classList.remove('hidden');
+
+  if (allPts.length) setTimeout(() => mapObj.fitBounds(L.latLngBounds(allPts), {padding:[40,220]}), 80);
+
+  const promises = DRIVERS.map(async (d, di) => {
+    const pts = driverPts[di];
+    if (!pts || pts.length < 2) return;
+    const roadCoords = await fetchOSRMRoute(pts);
+    if (roadCoords && roadCoords.length > 1) {
+      // Solid road line
+      const pl = L.polyline(roadCoords, {
+        color: COLORS[di%COLORS.length], weight: 4.5, opacity: .85
+      }).addTo(mapObj);
+      mapLayers.push(pl);
+      // Thin white outline for depth
+      const outline = L.polyline(roadCoords, {
+        color: '#fff', weight: 7, opacity: .3
+      }).addTo(mapObj);
+      mapObj.removeLayer(outline); // add behind
+      outline.addTo(mapObj);
+      outline.bringToBack();
+      mapLayers.push(outline);
+    } else {
+      // OSRM failed — fallback to straight
+      const pl = L.polyline(pts, {
+        color: COLORS[di%COLORS.length], weight: 3, opacity: .65, dashArray: '6,4'
+      }).addTo(mapObj);
+      mapLayers.push(pl);
+    }
+  });
+
+  await Promise.all(promises);
+  if (loadEl) loadEl.classList.add('hidden');
+  // Re-bring markers to front so they're clickable above road lines
+  mapLayers.filter(l => l.getLatLng).forEach(l => l.bringToFront());
+}
+
+// ══════════════════════════════════════════════════════
+//  AUTO-SAVE PATCHES — wrap mutating actions
+// ══════════════════════════════════════════════════════
+const _setDay = setDay;
+setDay = function(d){ _setDay(d); saveState(); };
+
+const _autoAssign = autoAssign;
+autoAssign = function(){ _autoAssign(); saveState(); };
+
+const _rmStop = rmStop;
+rmStop = function(di,si){ _rmStop(di,si); saveState(); };
+
+const _moveStop = moveStop;
+moveStop = function(a,b,c){ _moveStop(a,b,c); saveState(); };
+
+const _sortDriver = sortDriver;
+sortDriver = function(di){ _sortDriver(di); saveState(); };
+
+const _addDriver = addDriver;
+addDriver = function(){ _addDriver(); saveState(); };
+
+const _removeDriver = removeDriver;
+removeDriver = function(di){ _removeDriver(di); saveState(); };
+
+const _saveCompany = saveCompany;
+saveCompany = function(){ _saveCompany(); saveState(); };
+
+const _delComp = delComp;
+delComp = function(idx){ _delComp(idx); saveState(); };
+
+const _addStopManual = addStopManual;
+addStopManual = function(n){ _addStopManual(n); saveState(); };
+
+const _setDC = setDC;
+setDC = function(v){ _setDC(v); saveState(); };
+
+// ══════════════════════════════════════════════════════
+//  EXTERNAL NAVIGATION — Full driver route
+// ══════════════════════════════════════════════════════
+function navRoute(di, platform) {
+  const d = DRIVERS[di];
+  if (!d || !d.stops || d.stops.length === 0) {
+    alert('No stops assigned to this driver');
+    return;
+  }
+
+  // Get all waypoints
+  const waypoints = d.stops
+    .map(s => {
+      const addr = s.addr || s.name;
+      if (!addr) return null;
+      return encodeURIComponent(addr + (s.postal ? ', ' + s.postal : '') + ', Berlin, Germany');
+    })
+    .filter(Boolean);
+
+  if (waypoints.length === 0) {
+    alert('No addresses available for this route');
+    return;
+  }
+
+  let url = '';
+
+  if (platform === 'gmaps') {
+    // Google Maps: start → waypoint1 | waypoint2 | ... → end
+    // Needs format: origin | waypoint1 | waypoint2 | destination
+    if (waypoints.length === 1) {
+      // Single stop: just navigate there
+      url = `https://www.google.com/maps/dir/?api=1&destination=${waypoints[0]}&travelmode=driving`;
+    } else {
+      // Multiple stops: use waypoints syntax
+      const origin = waypoints[0];
+      const destination = waypoints[waypoints.length - 1];
+      const waypointList = waypoints.slice(1, -1).join('|');
+      url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&waypoints=${waypointList}&travelmode=driving&optimize=true`;
+    }
+  } else if (platform === 'waze') {
+    // Waze: navigate to first stop (Waze doesn't support multiple waypoints in one URL)
+    // But we can open with the driver name and a comment about the route
+    const firstStop = waypoints[0];
+    url = `https://waze.com/ul?q=${firstStop}&navigate=yes`;
+    // After opening, show a note
+    alert(`Opening Waze to first stop (${d.stops[0].name})\n\nFull route has ${d.stops.length} stops. Use Google Maps for the complete routed path.`);
+  } else if (platform === 'apple') {
+    // Apple Maps: supports multiple stops
+    const origin = waypoints[0];
+    const destination = waypoints[waypoints.length - 1];
+    const waypointList = waypoints.slice(1, -1).map(w => `&waypointNames=${w}`).join('');
+    url = `http://maps.apple.com/?daddr=${destination}&saddr=${origin}&dirflg=d${waypointList}`;
+  }
+
+  if (url) {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  BOOT
+// ══════════════════════════════════════════════════════
+const hadSaved = loadState();
+renderDrvSetup();
+renderLegend();
+updateBadges();
+// init route date to today + saved-days count
+(function(){
+  const rd=document.getElementById('route-date');
+  if(rd && !rd.value) rd.value=today();
+  updateSavedDaysCount();
+})();
+if (hadSaved) {
+  // restore day pill visuals
+  ['mon','tue','wed','thu','fri'].forEach(x =>
+    document.getElementById('dp-'+x).classList.toggle('active', x === DAY));
+}
+</script>
+
+</body></html>
